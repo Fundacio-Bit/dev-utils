@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 
-#### Description: Creates custom pyproject.toml files from template
+#### Description: Creates custom openssl.cnf files from template
 #### Written by: Guillermo de Ignacio - gdeignacio on 01-2023
 
 ### Revision 2026-06-30
 
-######################################
-###   SETUP FROM TEMPLATE UTILS    ###
-######################################
+###############################################
+###   OPENSSL CONFIG FROM TEMPLATE UTILS    ###
+###############################################
 
 set -o errexit
 set -o nounset
@@ -18,9 +18,9 @@ if [[ "${TRACE-0}" == "1" ]]; then
 fi
 
 if [[ "${1-}" =~ ^-*h(elp)?$ ]]; then
-    echo 'Usage: ./app_pyproject
+    echo 'Usage: ./022_openssl_conf_settings
 
-Creating custom pyproject.toml files from template
+Creating custom openssl.cnf files from template
 
 '
     exit
@@ -39,8 +39,8 @@ SETTINGS_PROJECT_NAME=$(basename $PROJECT_PATH)
 
 main(){
 
-    TEMPLATE_FILE=pyproject.toml.template
-    SETTINGS_FILE=pyproject.toml
+    TEMPLATE_FILE=openssl.cnf.template
+    SETTINGS_FILE=openssl.cnf
 
     if [[ -f "$TEMPLATE_FILE" ]]; then
         echo "Found $TEMPLATE_FILE"  
@@ -53,7 +53,8 @@ main(){
         echo "Transforming filename from $TEMPLATE_FILE to $SETTINGS_FILE"
         cp $TEMPLATE_FILE $SETTINGS_FILE
 
-        LONG_PROJECT_NAME=$(basename $PROJECT_PATH)
+        LONG_PROJECT_NAME=$(basename "$(dirname "$PROJECT_PATH")")
+        # Use parent directory name as long project name, since the current directory is dev-utils
         echo "Replacing long project name in $SETTINGS_FILE"
         SHORT_PROJECT_NAME=$(echo "$LONG_PROJECT_NAME" | cut -d'-' -f1 | cut -c1-3)
         sed -i "s/__app_long_name__/$LONG_PROJECT_NAME/g" $SETTINGS_FILE

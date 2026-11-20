@@ -1,0 +1,217 @@
+#!/usr/bin/env bash
+
+### Description: Script to generate SSL certificates for Nginx using OpenSSL and Keytool
+### Usage: ./ssh_generate_certs
+### This script generates a CA certificate, a server certificate signed by the CA, and creates a PKCS12 file for use with Elytron and a PEM file for Nginx. 
+### It also creates a truststore for Wildfly.
+### The script uses environment variables defined in the .env file for configuration.
+### The generated certificates and keys are stored in the ${PROJECT_PATH}/../data/etc/ssl/certs
+
+#### Written by: Guillermo de Ignacio - gdeignacio on 04-2021
+
+# Revision 2024-08-01
+# Revision 2026-10-22
+# Revision 2026-10-23
+
+###################################
+###   SSH GENERATE CERTS        ###
+###################################
+
+set -o errexit
+set -o nounset
+set -o pipefail
+
+if [[ "${TRACE-0}" == "1" ]]; then
+    set -o xtrace
+fi
+
+if [[ "${1-}" =~ ^-*h(elp)?$ ]]; then
+    echo 'Usage: ./045_openssl_generate_certs
+
+Generates SSH certificates
+
+'
+    exit
+fi
+
+echo ""
+PROJECT_PATH="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && cd .. && pwd )"
+echo "Project path at $PROJECT_PATH"
+echo ""
+echo "[$(date +"%Y-%m-%d %T")] Installing ssh..."
+echo ""
+
+LIB_PATH=$PROJECT_PATH/bin/lib
+
+for lib in $LIB_PATH/lib*.sh; do
+    source ${lib}
+done
+
+# Taking values from .env file
+
+lib_env_utils.loadenv ${PROJECT_PATH}
+echo ""
+
+set_openssl_variables(){
+
+    export OPENSSL_CERTS_PATH=${PROJECT_PATH}/${SSL_CERTS_PATH}
+    export OPENSSL_CACERTS_PATH=${PROJECT_PATH}/${SSL_CACERTS_PATH}
+    export OPENSSL_CONF=${PROJECT_PATH}/openssl.cnf
+
+    export NAMECA=${SSL_NAMECA}
+    export NAMECLIENT=${SSL_NAMECLIENT}
+    export NAMESERVER=${SSL_NAMESERVER}
+    
+}
+
+set_openssl_folders(){
+
+    mkdir -p ${OPENSSL_CERTS_PATH}
+    mkdir -p ${OPENSSL_CACERTS_PATH}
+    
+    chmod 755 ${OPENSSL_CERTS_PATH}
+    chmod 755 ${OPENSSL_CACERTS_PATH}
+
+    touch ${OPENSSL_CERTS_PATH}/${NAMECA}.txt
+    touch ${OPENSSL_CERTS_PATH}/${NAMESERVER}.txt
+    touch ${OPENSSL_CACERTS_PATH}/${NAMESERVER}.txt
+
+    rm ${OPENSSL_CERTS_PATH}/${NAMECA}*.*
+    rm ${OPENSSL_CERTS_PATH}/${NAMESERVER}*.*
+    rm ${OPENSSL_CACERTS_PATH}/${NAMESERVER}*.*
+
+}
+
+# set_permissions_certs(){
+
+#     chmod 755 ${OPENSSL_CERTS_PATH}
+#     chmod 644 ${OPENSSL_CERTS_PATH}/*.crt
+#     chmod 600 ${OPENSSL_CERTS_PATH}/*.key
+#     chmod 600 ${OPENSSL_CERTS_PATH}/*.pem
+#     chmod 644 ${OPENSSL_CERTS_PATH}/${NAMECA}.pem
+# }
+
+# set_permissions_cacerts(){
+
+#     chmod 755 ${OPENSSL_CACERTS_PATH}
+#     # chmod 644 ${OPENSSL_CACERTS_PATH}/*.crt
+#     # chmod 600 ${OPENSSL_CACERTS_PATH}/*.key
+#     # chmod 600 ${OPENSSL_CACERTS_PATH}/*.pem
+#     # chmod 644 ${OPENSSL_CACERTS_PATH}/${NAMECA}.pem
+
+# }
+
+generate_ca(){
+
+    echo ""
+    echo "Generating CA certificate..."
+    echo ""
+
+    openssl req -x509 -newkey rsa:4096 -days 3650 -nodes \
+        -keyout ${OPENSSL_CERTS_PATH}/${NAMECA}.key \
+        -out ${OPENSSL_CERTS_PATH}/${NAMECA}.pem \
+        -config ${OPENSSL_CONF}
+
+    chmod 600 ${OPENSSL_CERTS_PATH}/${NAMECA}.key
+    chmod 644 ${OPENSSL_CERTS_PATH}/${NAMECA}.pem
+
+    echo ""
+    echo "CA certificate generated at ${OPENSSL_CERTS_PATH}/${NAMECA}.pem"
+    echo ""
+
+}
+
+generate_server_cert(){
+
+    echo ""
+    echo "Generating server certificate..."
+    echo ""
+
+    openssl req -newkey rsa:4096 -nodes \
+        -keyout ${OPENSSL_CERTS_PATH}/${NAMESERVER}.key \
+        -out ${OPENSSL_CERTS_PATH}/${NAMESERVER}.csr \
+        -config ${OPENSSL_CONF}
+
+    openssl x509 -req -in ${OPENSSL_CERTS_PATH}/${NAMESERVER}.csr \
+        -CA ${OPENSSL_CERTS_PATH}/${NAMECA}.pem \
+        -CAkey ${OPENSSL_CERTS_PATH}/${NAMECA}.key \
+        -CAcreateserial \
+        -out ${OPENSSL_CERTS_PATH}/${NAMESERVER}.crt \
+        -days 3650 \
+        -extfile ${OPENSSL_CONF} \
+        -extensions v3_req
+
+    echo ""
+    echo "Server certificate generated at ${OPENSSL_CERTS_PATH}/${NAMESERVER}.crt"
+    echo ""
+
+    rm ${OPENSSL_CERTS_PATH}/${NAMESERVER}.csr
+
+    echo "=== Generando certificado PEM  ${NAMESERVER}.pem (para Nginx u otros) ==="
+    cat "${OPENSSL_CERTS_PATH}/${NAMESERVER}.crt" > "${OPENSSL_CERTS_PATH}/${NAMESERVER}.pem"
+    cat "${OPENSSL_CERTS_PATH}/${NAMESERVER}.key" >> "${OPENSSL_CERTS_PATH}/${NAMESERVER}.pem"
+
+    chmod 644 ${OPENSSL_CERTS_PATH}/${NAMESERVER}.crt
+    chmod 600 ${OPENSSL_CERTS_PATH}/${NAMESERVER}.key
+    chmod 600 ${OPENSSL_CERTS_PATH}/${NAMESERVER}.pem
+
+}
+
+generate_client_cert(){
+
+    echo ""
+    echo "Generating client certificate..."
+    echo ""
+
+    openssl req -newkey rsa:4096 -nodes \
+        -keyout ${OPENSSL_CERTS_PATH}/${NAMECLIENT}.key \
+        -out ${OPENSSL_CERTS_PATH}/${NAMECLIENT}.csr \
+        -config ${OPENSSL_CONF}
+
+    openssl x509 -req -in ${OPENSSL_CERTS_PATH}/${NAMECLIENT}.csr \
+        -CA ${OPENSSL_CERTS_PATH}/${NAMECA}.pem \
+        -CAkey ${OPENSSL_CERTS_PATH}/${NAMECA}.key \
+        -CAcreateserial \
+        -out ${OPENSSL_CERTS_PATH}/${NAMECLIENT}.crt \
+        -days 3650 \
+        -extfile ${OPENSSL_CONF} \
+        -extensions v3_req
+
+    echo ""
+    echo "Client certificate generated at ${OPENSSL_CERTS_PATH}/${NAMECLIENT}.crt"
+    echo ""
+
+    rm ${OPENSSL_CERTS_PATH}/${NAMECLIENT}.csr
+
+    chmod 644 ${OPENSSL_CERTS_PATH}/${NAMECLIENT}.crt
+    chmod 600 ${OPENSSL_CERTS_PATH}/${NAMECLIENT}.key
+
+}
+
+
+
+main(){
+    
+    isLinux=$(lib_env_utils.check_os)
+    echo $isLinux
+
+    if [[ $isLinux -eq 1 ]]; then
+        
+        set_openssl_variables
+        set_openssl_folders
+        generate_ca
+        generate_server_cert
+        # generate_client_cert
+        # set_permissions_certs
+        # set_permissions_cacerts
+
+
+    else
+        echo ""
+        echo "Certificates should be installed manually"
+        echo ""
+    fi
+
+}
+
+main "$@"

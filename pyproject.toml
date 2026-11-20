@@ -9,7 +9,7 @@ description = "Base operativa y plantilla para automatización con Bash y utilid
 readme = "README.md"
 requires-python = ">=3.11"
 authors = [
-  { name = "gdeignacio" }
+  { name = "Fundación Bit" }
 ]
 license = { text = "MIT" }
 dependencies = [

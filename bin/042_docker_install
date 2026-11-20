@@ -20,7 +20,7 @@ if [[ "${TRACE-0}" == "1" ]]; then
 fi
 
 if [[ "${1-}" =~ ^-*h(elp)?$ ]]; then
-    echo 'Usage: ./docker_install.sh
+    echo 'Usage: ./042_docker_install
 
 Installs docker packages
 

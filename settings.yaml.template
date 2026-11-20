@@ -47,7 +47,7 @@ app:
 docker:
   custom_username_on_install: changeit
   custom_userid : 1000
-  file_maintainer: "Govern de les Illes Balears <support@caib.es>"
+  file_maintainer: "'Govern de les Illes Balears <support@caib.es>'"
 
 data:
   base_path: ../data
@@ -56,8 +56,64 @@ data:
     - var
 
 ssl:
-  cert_path: /etc/ssl/certs
-  key_path: /etc/ssl/private
-  cert_file: __cert_file__
-  key_file: __key_file__
-  
+  #cert_path: /etc/ssl/certs
+  #key_path: /etc/ssl/private
+  #cert_file: __cert_file__
+  #key_file: __key_file__
+  certs_path: ../data/etc/ssl/certs
+  cacerts_path: ../data/etc/ssl/cacerts
+  nameca: __app_long_name__CA
+  nameclient: __app_long_name__
+  nameserver: __app_long_name__
+  C: ES
+  ST: ILLES BALEARS
+  L: PALMA
+  O: FUNDACIO BIT
+  OU: GOVERN DIGITAL
+  CN: CERTIFICAT DE PREPRODUCCIO DE LA FUNDACIO BIT
+  serialNumber: S0711001H
+  emailAddress: pinbal@fundaciobit.org
+  alt_names:
+    DNS: fundaciobit.org
+
+
+# JDK Configuration Section
+jdk:
+  version: jdk-11.0.0.2
+  base_path: .java
+  base_url: https://download.java.net/openjdk/jdk11.0.0.2/ri/
+  # https://download.java.net/openjdk/jdk11.0.0.2/ri/openjdk-11.0.0.2_linux-x64.tar.gz
+  linux_file: openjdk-11.0.0.2_linux-x64.tar.gz
+  # https://download.java.net/openjdk/jdk11.0.0.2/ri/openjdk-11.0.0.2_windows-x64.zip
+  windows_file: openjdk-11.0.0.2_windows-x64.zip
+
+
+maven:
+  version: 3.9.16
+  base_path: .maven
+  m2_path: .m2
+  base_url: https://archive.apache.org/dist/maven/maven-3/3.9.16/binaries/
+  # https://archive.apache.org/dist/maven/maven-3/3.9.16/binaries/apache-maven-3.9.16-bin.tar.gz
+  linux_file: apache-maven-3.9.16-bin.tar.gz
+  # https://archive.apache.org/dist/maven/maven-3/3.9.16/binaries/apache-maven-3.9.16-bin.zip
+  windows_file: apache-maven-3.9.16-bin.zip
+
+
+# Projectebase Configuration Section
+projectebase:
+  archetype_version: "1.0.15"
+  perfil:
+    back: true
+    front: true
+    api_interna: true
+    api_externa: true
+    api_firma_simple: true
+    arxiu: true
+    registre: true
+    notib: true
+    dir3_caib: true
+    distribucio: true
+    pinbal: true
+    sistra2: true
+    ws: true
+    bat_sh: true

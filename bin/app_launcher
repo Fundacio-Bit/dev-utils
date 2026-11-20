@@ -18,9 +18,9 @@ if [[ "${TRACE-0}" == "1" ]]; then
 fi
 
 if [[ "${1-}" =~ ^-*h(elp)?$ ]]; then
-    echo 'Usage: ./app_setenv
+    echo 'Usage: ./app_launcher
 
-Creates an .env file from xx_XXenv files in alpabethical order
+Launches the application
 
 '
     exit

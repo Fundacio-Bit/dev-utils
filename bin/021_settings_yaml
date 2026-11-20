@@ -18,7 +18,7 @@ if [[ "${TRACE-0}" == "1" ]]; then
 fi
 
 if [[ "${1-}" =~ ^-*h(elp)?$ ]]; then
-    echo 'Usage: ./app_settings
+    echo 'Usage: ./021_settings_yaml
 
 Setting .template files
 
@@ -53,7 +53,8 @@ main(){
         echo "Transforming filename from $TEMPLATE_FILE to $SETTINGS_FILE"
         cp $TEMPLATE_FILE $SETTINGS_FILE
 
-        LONG_PROJECT_NAME=$(basename $PROJECT_PATH)
+        LONG_PROJECT_NAME=$(basename "$(dirname "$PROJECT_PATH")")
+        # Use parent directory name as long project name, since the current directory is dev-utils
         echo "Replacing long project name in $SETTINGS_FILE"
         SHORT_PROJECT_NAME=$(echo "$LONG_PROJECT_NAME" | cut -d'-' -f1 | cut -c1-3)
         sed -i "s/__app_long_name__/$LONG_PROJECT_NAME/g" $SETTINGS_FILE

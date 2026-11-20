@@ -57,21 +57,11 @@ isLinux=$(lib_env_utils.check_os)
 echo $isLinux
 echo ""
 
+if [[ $isLinux -eq 1 ]]; then
+    echo "[$(date +"%Y-%m-%d %T")] Installing python..."
+    echo ""
+else
+    echo "Python installation is only supported on Linux. Exiting..."
+    exit 1
+fi
 
-
-
-# if [[ $(lib_yaml_utils.check_yaml) == "/dev/null" ]]; then
-
-#     if [[ $isLinux -eq 1 ]]; then
-#         sudo snap install yq 
-#     else
-#         echo ""
-#         echo "yq should be installed manually"
-#         echo ""
-#     fi
-
-# else
-
-#     echo "yq installed at $(lib_yaml_utils.check_yaml)"
-
-# fi

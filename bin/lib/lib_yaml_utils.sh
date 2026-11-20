@@ -308,14 +308,74 @@ lib_yaml_utils.setenv_ssl_values(){
     local yaml_file=$1
     local env_file=$2
 
-    lib_yaml_utils.value_to_env "SSL_CERT_PATH" "$(lib_yaml_utils.get_yaml_key "$yaml_file" "ssl.cert_path" "/etc/ssl/certs")" >> "$env_file"
-    lib_yaml_utils.value_to_env "SSL_KEY_PATH" "$(lib_yaml_utils.get_yaml_key "$yaml_file" "ssl.key_path" "/etc/ssl/private")" >> "$env_file"
-    lib_yaml_utils.value_to_env "SSL_CERT_FILE" "$(lib_yaml_utils.get_yaml_key "$yaml_file" "ssl.cert_file" "__cert_file__")" >> "$env_file"
-    lib_yaml_utils.value_to_env "SSL_KEY_FILE" "$(lib_yaml_utils.get_yaml_key "$yaml_file" "ssl.key_file" "__key_file__")" >> "$env_file"
+    lib_yaml_utils.value_to_env "SSL_CERTS_PATH" "$(lib_yaml_utils.get_yaml_key "$yaml_file" "ssl.certs_path" "../data/etc/ssl/certs")" >> "$env_file"
+    lib_yaml_utils.value_to_env "SSL_CACERTS_PATH" "$(lib_yaml_utils.get_yaml_key "$yaml_file" "ssl.cacerts_path" "../data/etc/ssl/cacerts")" >> "$env_file"
+
+    lib_yaml_utils.value_to_env "SSL_NAMECA" "$(lib_yaml_utils.get_yaml_key "$yaml_file" "ssl.nameca" "ca")" >> "$env_file"
+    lib_yaml_utils.value_to_env "SSL_NAMECLIENT" "$(lib_yaml_utils.get_yaml_key "$yaml_file" "ssl.nameclient" "client")" >> "$env_file"
+    lib_yaml_utils.value_to_env "SSL_NAMESERVER" "$(lib_yaml_utils.get_yaml_key "$yaml_file" "ssl.nameserver" "server")" >> "$env_file"
+    lib_yaml_utils.value_to_env "SSL_C" "$(lib_yaml_utils.get_yaml_key "$yaml_file" "ssl.C" "ES")" >> "$env_file"
+    lib_yaml_utils.value_to_env "SSL_ST" "$(lib_yaml_utils.get_yaml_key "$yaml_file" "ssl.ST" "ILLES BALEARS")" >> "$env_file"
+    lib_yaml_utils.value_to_env "SSL_L" "$(lib_yaml_utils.get_yaml_key "$yaml_file" "ssl.L" "PALMA")" >> "$env_file"
+    lib_yaml_utils.value_to_env "SSL_O" "$(lib_yaml_utils.get_yaml_key "$yaml_file" "ssl.O" "FUNDACIO BIT")" >> "$env_file"
+    lib_yaml_utils.value_to_env "SSL_OU" "$(lib_yaml_utils.get_yaml_key "$yaml_file" "ssl.OU" "GOVERN DIGITAL")" >> "$env_file"
+    lib_yaml_utils.value_to_env "SSL_CN" "$(lib_yaml_utils.get_yaml_key "$yaml_file" "ssl.CN" "CERTIFICAT DE PREPRODUCCIO DE LA FUNDACIO BIT")" >> "$env_file"
+    lib_yaml_utils.value_to_env "SSL_SERIAL_NUMBER" "$(lib_yaml_utils.get_yaml_key "$yaml_file" "ssl.serialNumber" "S0711001H")" >> "$env_file"
+    lib_yaml_utils.value_to_env "SSL_EMAIL_ADDRESS" "$(lib_yaml_utils.get_yaml_key "$yaml_file" "ssl.emailAddress" "pinbal@fundaciobit.org")" >> "$env_file"
+    
+    lib_yaml_utils.value_to_env "SSL_ALT_NAMES_DNS" "$(lib_yaml_utils.get_yaml_key "$yaml_file" "ssl.alt_names.DNS" "fundaciobit.org")" >> "$env_file"
+    
+}
+
+lib_yaml_utils.setenv_jdk_values(){
+
+    local yaml_file=$1
+    local env_file=$2
+
+    lib_yaml_utils.value_to_env "JDK_VERSION" "$(lib_yaml_utils.get_yaml_key "$yaml_file" "jdk.version" "jdk-11")" >> "$env_file"
+    lib_yaml_utils.value_to_env "JDK_BASE_PATH" "$(lib_yaml_utils.get_yaml_key "$yaml_file" "jdk.base_path" ".java")" >> "$env_file"
+    lib_yaml_utils.value_to_env "JDK_BASE_URL" "$(lib_yaml_utils.get_yaml_key "$yaml_file" "jdk.base_url" "https://download.java.net/openjdk/jdk11.0.0.2/ri/")" >> "$env_file"
+    lib_yaml_utils.value_to_env "JDK_LINUX_FILE" "$(lib_yaml_utils.get_yaml_key "$yaml_file" "jdk.linux_file" "openjdk-11.0.0.2_linux-x64.tar.gz")" >> "$env_file"
+    lib_yaml_utils.value_to_env "JDK_WINDOWS_FILE" "$(lib_yaml_utils.get_yaml_key "$yaml_file" "jdk.windows_file" "openjdk-11.0.0.2_windows-x64.zip")" >> "$env_file"
 
 }
 
+lib_yaml_utils.setenv_maven_values(){
 
+    local yaml_file=$1
+    local env_file=$2
+
+    lib_yaml_utils.value_to_env "MAVEN_VERSION" "$(lib_yaml_utils.get_yaml_key "$yaml_file" "maven.version" "3.8.4")" >> "$env_file"
+    lib_yaml_utils.value_to_env "MAVEN_BASE_PATH" "$(lib_yaml_utils.get_yaml_key "$yaml_file" "maven.base_path" ".maven")" >> "$env_file"
+    lib_yaml_utils.value_to_env "MAVEN_M2_PATH" "$(lib_yaml_utils.get_yaml_key "$yaml_file" "maven.m2_path" ".m2")" >> "$env_file"
+    lib_yaml_utils.value_to_env "MAVEN_BASE_URL" "$(lib_yaml_utils.get_yaml_key "$yaml_file" "maven.base_url" "https://archive.apache.org/dist/maven/maven-3/3.8.4/binaries/")" >> "$env_file"
+    lib_yaml_utils.value_to_env "MAVEN_LINUX_FILE" "$(lib_yaml_utils.get_yaml_key "$yaml_file" "maven.linux_file" "apache-maven-3.8.4-bin.tar.gz")" >> "$env_file"
+    lib_yaml_utils.value_to_env "MAVEN_WINDOWS_FILE" "$(lib_yaml_utils.get_yaml_key "$yaml_file" "maven.windows_file" "apache-maven-3.8.4-bin.zip")" >> "$env_file"
+
+}
+
+lib_yaml_utils.setenv_projectebase_values(){
+
+    local yaml_file=$1
+    local env_file=$2
+
+    lib_yaml_utils.value_to_env "PROJECTEBASE_ARCHETYPE_VERSION" "$(lib_yaml_utils.get_yaml_key "$yaml_file" "projectebase.archetype_version" "1.0.15")" >> "$env_file"
+    lib_yaml_utils.value_to_env "PROJECTEBASE_PERFIL_BACK" "$(lib_yaml_utils.get_yaml_key "$yaml_file" "projectebase.perfil.back" "true")" >> "$env_file"
+    lib_yaml_utils.value_to_env "PROJECTEBASE_PERFIL_FRONT" "$(lib_yaml_utils.get_yaml_key "$yaml_file" "projectebase.perfil.front" "true")" >> "$env_file"
+    lib_yaml_utils.value_to_env "PROJECTEBASE_PERFIL_API_INTERNA" "$(lib_yaml_utils.get_yaml_key "$yaml_file" "projectebase.perfil.api_interna" "true")" >> "$env_file"
+    lib_yaml_utils.value_to_env "PROJECTEBASE_PERFIL_API_EXTERNA" "$(lib_yaml_utils.get_yaml_key "$yaml_file" "projectebase.perfil.api_externa" "true")" >> "$env_file"
+    lib_yaml_utils.value_to_env "PROJECTEBASE_PERFIL_API_FIRMA_SIMPLE" "$(lib_yaml_utils.get_yaml_key "$yaml_file" "projectebase.perfil.api_firma_simple" "true")" >> "$env_file"
+    lib_yaml_utils.value_to_env "PROJECTEBASE_PERFIL_ARXIU" "$(lib_yaml_utils.get_yaml_key "$yaml_file" "projectebase.perfil.arxiu" "true")" >> "$env_file"
+    lib_yaml_utils.value_to_env "PROJECTEBASE_PERFIL_REGISTRE" "$(lib_yaml_utils.get_yaml_key "$yaml_file" "projectebase.perfil.registre" "true")" >> "$env_file"
+    lib_yaml_utils.value_to_env "PROJECTEBASE_PERFIL_NOTIB" "$(lib_yaml_utils.get_yaml_key "$yaml_file" "projectebase.perfil.notib" "true")" >> "$env_file"
+    lib_yaml_utils.value_to_env "PROJECTEBASE_PERFIL_DIR3_CAIB" "$(lib_yaml_utils.get_yaml_key "$yaml_file" "projectebase.perfil.dir3_caib" "true")" >> "$env_file"
+    lib_yaml_utils.value_to_env "PROJECTEBASE_PERFIL_DISTRIBUCIO" "$(lib_yaml_utils.get_yaml_key "$yaml_file" "projectebase.perfil.distribucio" "true")" >> "$env_file"
+    lib_yaml_utils.value_to_env "PROJECTEBASE_PERFIL_PINBAL" "$(lib_yaml_utils.get_yaml_key "$yaml_file" "projectebase.perfil.pinbal" "true")" >> "$env_file"
+    lib_yaml_utils.value_to_env "PROJECTEBASE_PERFIL_SISTRA2" "$(lib_yaml_utils.get_yaml_key "$yaml_file" "projectebase.perfil.sistra2" "true")" >> "$env_file"
+    lib_yaml_utils.value_to_env "PROJECTEBASE_PERFIL_WS" "$(lib_yaml_utils.get_yaml_key "$yaml_file" "projectebase.perfil.ws" "true")" >> "$env_file"
+    lib_yaml_utils.value_to_env "PROJECTEBASE_PERFIL_BAT_SH" "$(lib_yaml_utils.get_yaml_key "$yaml_file" "projectebase.perfil.bat_sh" "true")" >> "$env_file"
+
+}
 
 
 ##################################################################################################################################
@@ -388,6 +448,10 @@ lib_yaml_utils.yaml_to_env(){
         lib_yaml_utils.setenv_app_expanded_values "$yaml_file" "$env_file"
         lib_yaml_utils.setenv_docker_values "$yaml_file" "$env_file"
         lib_yaml_utils.setenv_data_values "$yaml_file" "$env_file"
+        lib_yaml_utils.setenv_ssl_values "$yaml_file" "$env_file"
+        lib_yaml_utils.setenv_jdk_values "$yaml_file" "$env_file"
+        lib_yaml_utils.setenv_maven_values "$yaml_file" "$env_file"
+        lib_yaml_utils.setenv_projectebase_values "$yaml_file" "$env_file"
         # lib_yaml_utils.setenv_python_values "$yaml_file" "$env_file"
         # lib_yaml_utils.setenv_python_scripts_values "$yaml_file" "$env_file"
         # lib_yaml_utils.setenv_python_app_values "$yaml_file" "$env_file"

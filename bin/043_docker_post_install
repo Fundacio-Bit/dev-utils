@@ -19,8 +19,7 @@ if [[ "${TRACE-0}" == "1" ]]; then
 fi
 
 if [[ "${1-}" =~ ^-*h(elp)?$ ]]; then
-    echo 'Usage: ./docker_post_install.sh
-
+    echo 'Usage: ./043_docker_post_install
 Takes necessary actions after installing docker.
 
 '

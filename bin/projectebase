@@ -1,0 +1,136 @@
+#!/usr/bin/env bash
+
+#### Description: Generate project using maven archetype
+#### Written by: Guillermo de Ignacio - gdeignacio on 04-2021
+
+# Revision 2024-08-01
+
+###################################
+###   PROJECTE BASE             ###
+###################################
+
+set -o errexit
+set -o nounset
+set -o pipefail
+
+if [[ "${TRACE-0}" == "1" ]]; then
+    set -o xtrace
+fi
+
+if [[ "${1-}" =~ ^-*h(elp)?$ ]]; then
+    echo 'Usage: ./projectebase
+
+    Generate project using maven archetype
+
+'
+    exit
+fi
+
+echo ""
+PROJECT_PATH="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && cd .. && pwd )"
+echo "Project path at $PROJECT_PATH"
+echo ""
+echo "[$(date +"%Y-%m-%d %T")] Generate project..."
+echo ""
+
+LIB_PATH=$PROJECT_PATH/bin/lib
+
+for lib in $LIB_PATH/lib*.sh; do
+    source ${lib}
+done
+
+# Taking values from .env file
+
+lib_env_utils.loadenv ${PROJECT_PATH}
+echo ""
+
+export JAVA_HOME=${PROJECT_PATH}/${JDK_BASE_PATH}/${JDK_VERSION}
+
+# Keep the bundled JDK's Maven Central TLS handshake compatible.
+if [[ "${MAVEN_OPTS-}" != *"-Dhttps.protocols="* ]]; then
+    export MAVEN_OPTS="${MAVEN_OPTS-} -Dhttps.protocols=TLSv1.2"
+fi
+
+MAVEN=${PROJECT_PATH}/${MAVEN_BASE_PATH}/apache-maven-${MAVEN_VERSION}/bin/mvn
+
+export M2_CONF_PATH=${PROJECT_PATH}/${MAVEN_M2_PATH}
+
+if [ "$APP_PROJECT_FOLDER" == "" ]; then
+  # Project dir value is empty
+  echo  =================================================================
+  echo    Definex la variable d\'entorn APP_PROJECT_FOLDER apuntant al
+  echo    directori del projecte a generar.
+  echo  =================================================================
+  # End of not project section
+else
+  # Project dir value is informed
+  echo on
+  # Check if APP_FOLDER directory exists 
+  if [ -d "$APP_PROJECT_FOLDER" ]; then
+    ### Take action if $DIR exists ###
+    echo --------- La carpeta $APP_PROJECT_FOLDER existeix  ---------
+  else
+    ###  Control will jump here if dir does NOT exists ###
+    echo "${APP_PROJECT_FOLDER} not found. Creating ..."
+    mkdir -p $APP_PROJECT_FOLDER
+  fi
+
+  main_path=$(dirname ${PROJECT_PATH})
+  cd $main_path
+
+
+  MAVEN_OPTS="-Dfile.encoding=UTF-8" && ${MAVEN} org.apache.maven.plugins:maven-archetype-plugin:3.2.0:generate \
+      -B -DarchetypeGroupId=es.caib.projectebase \
+      -DarchetypeArtifactId=projectebase-archetype \
+      -DarchetypeVersion=${PROJECTEBASE_ARCHETYPE_VERSION} \
+      -Dpackage=${APP_PACKAGE_NAME}.${APP_LONG_NAME_LOWER} \
+      -Dpackagepath=${APP_PACKAGE_PATH}/${APP_LONG_NAME_LOWER} \
+      -Dinversepackage=${APP_LONG_NAME_LOWER}.${APP_DOMAIN_NAME} \
+      -DgroupId=${APP_PACKAGE_NAME}.${APP_LONG_NAME_LOWER} \
+      -DartifactId=${APP_LONG_NAME_LOWER} \
+      -Dversion=${APP_PROJECT_TAG} \
+      -Dprojectname=${APP_LONG_NAME_CAMEL} \
+      -Dprojectnameuppercase=${APP_LONG_NAME_UPPER} \
+      -Dprefix=${APP_SHORT_NAME_LOWER} \
+      -Dprefixuppercase=${APP_SHORT_NAME_UPPER} \
+      -DperfilBack=${PROJECTEBASE_PERFIL_BACK} \
+      -DperfilFront=${PROJECTEBASE_PERFIL_FRONT} \
+      -DperfilApiInterna=${PROJECTEBASE_PERFIL_API_INTERNA} \
+      -DperfilApiExterna=${PROJECTEBASE_PERFIL_API_EXTERNA} \
+      -DperfilApiFirmaSimple=${PROJECTEBASE_PERFIL_API_FIRMA_SIMPLE} \
+      -DperfilArxiu=${PROJECTEBASE_PERFIL_ARXIU} \
+      -DperfilRegistre=${PROJECTEBASE_PERFIL_REGISTRE} \
+      -DperfilNotib=${PROJECTEBASE_PERFIL_NOTIB} \
+      -DperfilDir3Caib=${PROJECTEBASE_PERFIL_DIR3_CAIB} \
+      -DperfilDistribucio=${PROJECTEBASE_PERFIL_DISTRIBUCIO} \
+      -DperfilPinbal=${PROJECTEBASE_PERFIL_PINBAL} \
+      -DperfilSistra2=${PROJECTEBASE_PERFIL_SISTRA2} \
+      -DperfilWS=${PROJECTEBASE_PERFIL_WS} \
+      -DperfilBatSh=${PROJECTEBASE_PERFIL_BAT_SH} \
+      --settings ${M2_CONF_PATH}/settings.xml
+    
+  cd $PROJECT_PATH
+
+fi
+
+  
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

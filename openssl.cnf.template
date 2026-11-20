@@ -1,28 +1,34 @@
 # This is the default openssl configuration file.
-.include /etc/ssl/openssl.cnf
+# .include /etc/ssl/openssl.cnf
 
 # Custom configuration for generating SSL certificates
 
 [ req ]
-distinguished_name = req_distinguished_name
+default_bits = 2048
+prompt = no
+default_md = sha256
+distinguished_name = dn
 req_extensions     = v3_req
 prompt             = no
+attributes         = req_attributes_custom
 
-[ req_distinguished_name ]
+[ req_attributes_custom ]
 
-C = ES
-ST = ILLES BALEARS
-L = PALMA
-O = FUNDACIO BIT
-OU = GOVERN DIGITAL
-CN = CERTIFICAT DE PREPRODUCCIO DE LA FUNDACIO BIT
+[ dn ]
 
-serialNumber = S0711001H
-emailAddress = pinbal@fundaciobit.org
+C = ${ENV::SSL_C}
+ST = ${ENV::SSL_ST}
+L = ${ENV::SSL_L}
+O = ${ENV::SSL_O}
+OU = ${ENV::SSL_OU}
+CN = ${ENV::SSL_CN}
+
+serialNumber = ${ENV::SSL_SERIAL_NUMBER}
+emailAddress = ${ENV::SSL_EMAIL_ADDRESS}
 
 [ v3_req ]
 subjectAltName = @alt_names
 
 [ alt_names ]
-DNS.1 = fundaciobit.org
-DNS.2 = *.fundaciobit.org
+DNS.1 = ${ENV::SSL_ALT_NAMES_DNS}
+DNS.2 = *.${ENV::SSL_ALT_NAMES_DNS}

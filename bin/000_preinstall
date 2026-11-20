@@ -1,0 +1,114 @@
+#!/usr/bin/env bash
+
+#### Description: install script for the project
+#### Written by: Guillermo de Ignacio - gdeignacio on 06-2026
+### Revision 2026-06-01
+
+
+set -o errexit
+set -o nounset
+set -o pipefail
+
+if [[ "${TRACE-0}" == "1" ]]; then
+    set -o xtrace
+fi
+
+if [[ "${1-}" =~ ^-*h(elp)?$ ]]; then
+    echo 'Usage: ./000_preinstall
+    
+Installs prerequisites and sets up the environment for the project.
+
+'
+    exit
+fi
+
+echo ""
+PROJECT_PATH="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && cd .. && pwd )"
+echo "Project path at $PROJECT_PATH"
+echo ""
+echo "[$(date +"%Y-%m-%d %T")] Installing prerequisites..."
+echo ""
+
+
+
+
+install_prerequisites(){
+
+    $PROJECT_PATH/bin/011_yq_install
+    $PROJECT_PATH/bin/012_ssh_install
+    $PROJECT_PATH/bin/013_uv_install
+
+}
+
+settings_from_template(){
+
+    if [[ -f "$PROJECT_PATH/settings_yaml" ]]; then
+        echo "Found $PROJECT_PATH/settings_yaml. Skipping creation from template."
+    else
+        echo "Missing $PROJECT_PATH/settings_yaml. Creating it from template..."
+        $PROJECT_PATH/bin/021_settings_yaml
+    fi
+    
+    if [[ -f "$PROJECT_PATH/bin/022_openssl_conf_settings" ]]; then
+        echo "Found $PROJECT_PATH/bin/022_openssl_conf_settings. Skipping creation from template."
+    else
+        echo "Missing $PROJECT_PATH/bin/022_openssl_conf_settings. Creating it from template..."
+        $PROJECT_PATH/bin/022_openssl_conf_settings
+    fi
+
+    if [[ -f "$PROJECT_PATH/pyproject.toml" ]]; then
+        echo "Found $PROJECT_PATH/pyproject.toml. Skipping creation from template."
+    else
+        echo "Missing $PROJECT_PATH/pyproject.toml. Creating it from template..."
+        $PROJECT_PATH/bin/023_pyproject_toml_settings
+    fi
+    
+    
+}
+
+setenv(){
+
+    $PROJECT_PATH/bin/031_setenv
+
+}
+
+install_prerequisites_post_settings(){
+
+    $PROJECT_PATH/bin/042_docker_install
+    $PROJECT_PATH/bin/043_docker_post_install
+ 
+}
+
+install_certificates(){
+
+    $PROJECT_PATH/bin/045_openssl_generate_certs
+
+}
+
+
+main (){
+
+    local all=$1
+
+    if [ -z "${all}" ] || [ ! -d "${all}" ]; then
+        all="--partial"
+    fi
+
+
+    if [[ $all == "--none" ]]; then
+        install_prerequisites
+        settings_from_template
+    fi
+
+    setenv
+    install_prerequisites_post_settings
+
+    if [[ $all == "--all" ]]; then
+        install_certificates
+    fi
+
+}
+
+
+
+main "$@"

@@ -33,5 +33,9 @@ dist/
 .uv-cache/
 
 settings.yaml
+settings.yaml*.backup
 openssl.cnf
 
+.java
+.maven
+.m2/repository/

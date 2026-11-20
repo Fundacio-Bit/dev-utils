@@ -1,0 +1,59 @@
+#!/usr/bin/env bash
+
+#### Description: Build from source
+#### Written by: Guillermo de Ignacio - gdeignacio on 04-2021
+
+# Revision 2026-11-01
+
+###################################
+###   BUILD MVN UTILS           ###
+###################################
+
+set -o errexit
+set -o nounset
+set -o pipefail
+
+if [[ "${TRACE-0}" == "1" ]]; then
+    set -o xtrace
+fi
+
+if [[ "${1-}" =~ ^-*h(elp)?$ ]]; then
+    echo 'Usage: ./mvn_compile
+
+Build current project from source
+
+'
+    exit
+fi
+
+echo ""
+PROJECT_PATH="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && cd .. && pwd )"
+echo "Project path at $PROJECT_PATH"
+echo ""
+echo "[$(date +"%Y-%m-%d %T")] Build project..."
+echo ""
+
+LIB_PATH=$PROJECT_PATH/bin/lib
+
+for lib in $LIB_PATH/lib*.sh; do
+    source ${lib}
+done
+
+# Taking values from .env file
+
+lib_env_utils.loadenv ${PROJECT_PATH}
+echo ""
+
+export JAVA_HOME=${PROJECT_PATH}/${JDK_BASE_PATH}/${JDK_VERSION}
+
+# Keep the bundled JDK's Maven Central TLS handshake compatible.
+if [[ "${MAVEN_OPTS-}" != *"-Dhttps.protocols="* ]]; then
+    export MAVEN_OPTS="${MAVEN_OPTS-} -Dhttps.protocols=TLSv1.2"
+fi
+
+MAVEN=${PROJECT_PATH}/${MAVEN_BASE_PATH}/apache-maven-${MAVEN_VERSION}/bin/mvn
+
+export M2_CONF_PATH=${PROJECT_PATH}/${MAVEN_M2_PATH}
+
+env ${MAVEN} --settings ${M2_CONF_PATH}/settings.xml \
+  --toolchains ${M2_CONF_PATH}/toolchains.xml $@ 

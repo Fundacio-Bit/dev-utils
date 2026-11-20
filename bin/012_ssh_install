@@ -20,7 +20,7 @@ if [[ "${TRACE-0}" == "1" ]]; then
 fi
 
 if [[ "${1-}" =~ ^-*h(elp)?$ ]]; then
-    echo 'Usage: ./ssh_install.sh
+    echo 'Usage: ./012_ssh_install
 
 Installs ssh tools from scratch
 
