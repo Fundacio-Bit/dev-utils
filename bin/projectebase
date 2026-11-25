@@ -18,7 +18,7 @@ if [[ "${TRACE-0}" == "1" ]]; then
 fi
 
 if [[ "${1-}" =~ ^-*h(elp)?$ ]]; then
-    echo 'Usage: ./projectebase
+    echo 'Usage: ./projectebase --codapp=codapp --app=app --index=index
 
     Generate project using maven archetype
 
@@ -44,93 +44,180 @@ done
 lib_env_utils.loadenv ${PROJECT_PATH}
 echo ""
 
-export JAVA_HOME=${PROJECT_PATH}/${JDK_BASE_PATH}/${JDK_VERSION}
 
-# Keep the bundled JDK's Maven Central TLS handshake compatible.
-if [[ "${MAVEN_OPTS-}" != *"-Dhttps.protocols="* ]]; then
-    export MAVEN_OPTS="${MAVEN_OPTS-} -Dhttps.protocols=TLSv1.2"
-fi
+expand_values(){
 
-MAVEN=${PROJECT_PATH}/${MAVEN_BASE_PATH}/apache-maven-${MAVEN_VERSION}/bin/mvn
+    local app_long_name=$1
+    local app_short_name=$2
+    local app_index=$3
 
-export M2_CONF_PATH=${PROJECT_PATH}/${MAVEN_M2_PATH}
+    app_long_name_spinal=$app_long_name
+    app_short_name_spinal=$app_short_name
 
-if [ "$APP_PROJECT_FOLDER" == "" ]; then
-  # Project dir value is empty
-  echo  =================================================================
-  echo    Definex la variable d\'entorn APP_PROJECT_FOLDER apuntant al
-  echo    directori del projecte a generar.
-  echo  =================================================================
-  # End of not project section
-else
-  # Project dir value is informed
-  echo on
-  # Check if APP_FOLDER directory exists 
-  if [ -d "$APP_PROJECT_FOLDER" ]; then
-    ### Take action if $DIR exists ###
-    echo --------- La carpeta $APP_PROJECT_FOLDER existeix  ---------
-  else
-    ###  Control will jump here if dir does NOT exists ###
-    echo "${APP_PROJECT_FOLDER} not found. Creating ..."
-    mkdir -p $APP_PROJECT_FOLDER
-  fi
+    app_long_name_upper=$(lib_string_utils.spinal_to_upper $app_long_name_spinal)
+    app_long_name_lower=$(lib_string_utils.spinal_to_lower $app_long_name_spinal)
+    app_long_name_camel=$(lib_string_utils.spinal_to_camelcase $app_long_name_spinal)
+    app_short_name_upper=$(lib_string_utils.spinal_to_upper $app_short_name_spinal)
+    app_short_name_lower=$(lib_string_utils.spinal_to_lower $app_short_name_spinal)
+    app_short_name_camel=$(lib_string_utils.spinal_to_camelcase $app_short_name_spinal)
 
-  main_path=$(dirname ${PROJECT_PATH})
-  cd $main_path
+}
 
 
-  MAVEN_OPTS="-Dfile.encoding=UTF-8" && ${MAVEN} org.apache.maven.plugins:maven-archetype-plugin:3.2.0:generate \
-      -B -DarchetypeGroupId=es.caib.projectebase \
-      -DarchetypeArtifactId=projectebase-archetype \
-      -DarchetypeVersion=${PROJECTEBASE_ARCHETYPE_VERSION} \
-      -Dpackage=${APP_PACKAGE_NAME}.${APP_LONG_NAME_LOWER} \
-      -Dpackagepath=${APP_PACKAGE_PATH}/${APP_LONG_NAME_LOWER} \
-      -Dinversepackage=${APP_LONG_NAME_LOWER}.${APP_DOMAIN_NAME} \
-      -DgroupId=${APP_PACKAGE_NAME}.${APP_LONG_NAME_LOWER} \
-      -DartifactId=${APP_LONG_NAME_LOWER} \
-      -Dversion=${APP_PROJECT_TAG} \
-      -Dprojectname=${APP_LONG_NAME_CAMEL} \
-      -Dprojectnameuppercase=${APP_LONG_NAME_UPPER} \
-      -Dprefix=${APP_SHORT_NAME_LOWER} \
-      -Dprefixuppercase=${APP_SHORT_NAME_UPPER} \
-      -DperfilBack=${PROJECTEBASE_PERFIL_BACK} \
-      -DperfilFront=${PROJECTEBASE_PERFIL_FRONT} \
-      -DperfilApiInterna=${PROJECTEBASE_PERFIL_API_INTERNA} \
-      -DperfilApiExterna=${PROJECTEBASE_PERFIL_API_EXTERNA} \
-      -DperfilApiFirmaSimple=${PROJECTEBASE_PERFIL_API_FIRMA_SIMPLE} \
-      -DperfilArxiu=${PROJECTEBASE_PERFIL_ARXIU} \
-      -DperfilRegistre=${PROJECTEBASE_PERFIL_REGISTRE} \
-      -DperfilNotib=${PROJECTEBASE_PERFIL_NOTIB} \
-      -DperfilDir3Caib=${PROJECTEBASE_PERFIL_DIR3_CAIB} \
-      -DperfilDistribucio=${PROJECTEBASE_PERFIL_DISTRIBUCIO} \
-      -DperfilPinbal=${PROJECTEBASE_PERFIL_PINBAL} \
-      -DperfilSistra2=${PROJECTEBASE_PERFIL_SISTRA2} \
-      -DperfilWS=${PROJECTEBASE_PERFIL_WS} \
-      -DperfilBatSh=${PROJECTEBASE_PERFIL_BAT_SH} \
-      --settings ${M2_CONF_PATH}/settings.xml
-    
-  cd $PROJECT_PATH
+main(){
 
-fi
+    remaining=3
 
-  
+    for i in "$@"
+    do
+        case $i in
+            -codapp=*|--codapp=*)
+            codapp="${i#*=}"
+            let "remaining--"
+            shift # past argument=value
+            ;;
+            -app=*|--app=*)
+            app="${i#*=}"
+            let "remaining--"
+            shift # past argument=value
+            ;;
+            -index=*|--index=*)
+            index="${i#*=}"
+            let "remaining--"
+            shift # past argument=value
+            ;;
+            *)
+                # unknown option
+            ;;
+        esac
+    done
 
+    if [[ remaining -eq 0 ]]; then
+       
+        echo "Generating project with parameters:"
+        echo "codapp: $codapp"
+        echo "app: $app"
+        echo "index: $index"
+        echo ""
 
-
-
-
-
-
-
-
-
-
-
-
+        expand_values $codapp $app $index
+    else
+        if [[ remaining -eq 3 ]]; then
+            echo Wrong number of parameters: 3 expected. Use ./projectebase --codapp=codapp --app=app --index=index
+            exit 1
+        else
+            echo Wrong number of parameters $remaining more expected. Use ./projectebase --codapp=codapp --app=app --index=index
+            exit 1
+        fi
+    fi
 
 
+    export JAVA_HOME=${PROJECT_PATH}/${JDK_BASE_PATH}/${JDK_VERSION}
+
+    # Keep the bundled JDK's Maven Central TLS handshake compatible.
+    if [[ "${MAVEN_OPTS-}" != *"-Dhttps.protocols="* ]]; then
+        export MAVEN_OPTS="${MAVEN_OPTS-} -Dhttps.protocols=TLSv1.2"
+    fi
+
+    MAVEN=${PROJECT_PATH}/${MAVEN_BASE_PATH}/apache-maven-${MAVEN_VERSION}/bin/mvn
+
+    export M2_CONF_PATH=${PROJECT_PATH}/${MAVEN_M2_PATH}
+
+    # if [ "$APP_PROJECT_FOLDER" == "" ]; then
+    #   # Project dir value is empty
+    #   echo  =================================================================
+    #   echo    Definex la variable d\'entorn APP_PROJECT_FOLDER apuntant al
+    #   echo    directori del projecte a generar.
+    #   echo  =================================================================
+    #   # End of not project section
+    # else
+    #   # Project dir value is informed
+    #   echo on
+    #   # Check if APP_FOLDER directory exists 
+    #   if [ -d "$APP_PROJECT_FOLDER" ]; then
+    #     ### Take action if $DIR exists ###
+    #     echo --------- La carpeta $APP_PROJECT_FOLDER existeix  ---------
+    #   else
+    #     ###  Control will jump here if dir does NOT exists ###
+    #     echo "${APP_PROJECT_FOLDER} not found. Creating ..."
+    #     mkdir -p $APP_PROJECT_FOLDER
+    #   fi
+
+    main_path=$(dirname ${PROJECT_PATH})
+    cd $main_path
+
+    export MAVEN_OPTS="${MAVEN_OPTS-} -Dfile.encoding=UTF-8"
+
+    APP_LONG_NAME_LOWER=$app_long_name_lower
+    APP_LONG_NAME_UPPER=$app_long_name_upper
+    APP_LONG_NAME_CAMEL=$app_long_name_camel
+    APP_SHORT_NAME_LOWER=$app_short_name_lower
+    APP_SHORT_NAME_UPPER=$app_short_name_upper
+    APP_SHORT_NAME_CAMEL=$app_short_name_camel
+        
+    archetype_version=${PROJECTEBASE_ARCHETYPE_VERSION}
+    package=${APP_PACKAGE_NAME}.${APP_LONG_NAME_LOWER}
+    packagepath=${APP_PACKAGE_PATH}/${APP_LONG_NAME_LOWER}
+    inversepackage=${APP_LONG_NAME_LOWER}.${APP_DOMAIN_NAME}
+    groupId=${APP_PACKAGE_NAME}.${APP_LONG_NAME_LOWER}
+    artifactId=${APP_LONG_NAME_LOWER}
+    version=${APP_PROJECT_TAG}
+    projectname=${APP_LONG_NAME_CAMEL}
+    projectnameuppercase=${APP_LONG_NAME_UPPER}
+    prefix=${APP_SHORT_NAME_LOWER}
+    prefixuppercase=${APP_SHORT_NAME_UPPER}
+
+    perfilBack=${PROJECTEBASE_PERFIL_BACK}
+    perfilFront=${PROJECTEBASE_PERFIL_FRONT}
+    perfilApiInterna=${PROJECTEBASE_PERFIL_API_INTERNA}
+    perfilApiExterna=${PROJECTEBASE_PERFIL_API_EXTERNA}
+    perfilApiFirmaSimple=${PROJECTEBASE_PERFIL_API_FIRMA_SIMPLE}
+    perfilArxiu=${PROJECTEBASE_PERFIL_ARXIU}
+    perfilRegistre=${PROJECTEBASE_PERFIL_REGISTRE}
+    perfilNotib=${PROJECTEBASE_PERFIL_NOTIB}
+    perfilDir3Caib=${PROJECTEBASE_PERFIL_DIR3_CAIB}
+    perfilDistribucio=${PROJECTEBASE_PERFIL_DISTRIBUCIO}
+    perfilPinbal=${PROJECTEBASE_PERFIL_PINBAL}
+    perfilSistra2=${PROJECTEBASE_PERFIL_SISTRA2}
+    perfilWS=${PROJECTEBASE_PERFIL_WS}
+    perfilBatSh=${PROJECTEBASE_PERFIL_BAT_SH}
 
 
 
+    ${MAVEN} org.apache.maven.plugins:maven-archetype-plugin:3.2.0:generate \
+        -B -DarchetypeGroupId=es.caib.projectebase \
+        -DarchetypeArtifactId=projectebase-archetype \
+        -DarchetypeVersion=${archetype_version} \
+        -Dpackage=${package} \
+        -Dpackagepath=${packagepath} \
+        -Dinversepackage=${inversepackage} \
+        -DgroupId=${groupId} \
+        -DartifactId=${artifactId} \
+        -Dversion=${version} \
+        -Dprojectname=${projectname} \
+        -Dprojectnameuppercase=${projectnameuppercase} \
+        -Dprefix=${prefix} \
+        -Dprefixuppercase=${prefixuppercase} \
+        -DperfilBack=${perfilBack} \
+        -DperfilFront=${perfilFront} \
+        -DperfilApiInterna=${perfilApiInterna} \
+        -DperfilApiExterna=${perfilApiExterna} \
+        -DperfilApiFirmaSimple=${perfilApiFirmaSimple} \
+        -DperfilArxiu=${perfilArxiu} \
+        -DperfilRegistre=${perfilRegistre} \
+        -DperfilNotib=${perfilNotib} \
+        -DperfilDir3Caib=${perfilDir3Caib} \
+        -DperfilDistribucio=${perfilDistribucio} \
+        -DperfilPinbal=${perfilPinbal} \
+        -DperfilSistra2=${perfilSistra2} \
+        -DperfilWS=${perfilWS} \
+        -DperfilBatSh=${perfilBatSh} \
+        --settings ${M2_CONF_PATH}/settings.xml
+        
+    cd $PROJECT_PATH
 
+# fi
 
+}
+
+main "$@"
