@@ -1,0 +1,93 @@
+#!/usr/bin/env bash
+
+#### Description: Starts all infra containers
+#### Written by: Guillermo de Ignacio - gdeignacio on 04-2021
+
+# Revision 2024-08-01
+
+########################################
+###   Start infra docker containers  ###
+########################################
+
+set -o errexit
+set -o nounset
+set -o pipefail
+
+if [[ "${TRACE-0}" == "1" ]]; then
+    set -o xtrace
+fi
+
+if [[ "${1-}" =~ ^-*h(elp)?$ ]]; then
+    echo 'Usage: ./infra_start_array
+
+ Starts all infra containers defined in APP_INFRA_ARRAY variable in .env file
+
+'
+    exit
+fi
+
+COMMAND=docker
+
+DOCKER=$(command -v $COMMAND)
+echo "docker at $DOCKER"
+
+echo ""
+PROJECT_PATH="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && cd .. && pwd )"
+echo "Project path at $PROJECT_PATH"
+echo ""
+echo "[$(date +"%Y-%m-%d %T")] Stopping lingering containers..."
+echo ""
+
+
+LIB_PATH=$PROJECT_PATH/bin/lib
+
+for lib in $LIB_PATH/lib*.sh; do
+    source ${lib}
+done
+
+# Taking values from .env file
+
+lib_env_utils.loadenv ${PROJECT_PATH}
+echo ""
+
+isLinux=$(lib_env_utils.check_os)
+echo $isLinux
+
+dckr=$(lib_env_utils.check_docker)
+echo $dckr
+
+DOCKER=$dckr
+
+if [[ "${DOCKER}" == "/dev/null" ]]; then
+  echo "Docker not installed. Exiting"
+  exit 1
+fi
+
+
+START_ARRAY=()
+IFS=' ' read -r -a START_ARRAY <<< "${APP_INFRA_ARRAY}"
+START_PIDS=()
+
+INFRA_PATH=${PROJECT_PATH}/deploy/infra
+echo ${INFRA_PATH}
+
+for START in "${START_ARRAY[@]}"; do
+
+    echo Executing $START
+    DOCKER_COMPOSE_FILE=${INFRA_PATH}/${START}/compose.yaml
+
+    if [[ -f ${DOCKER_COMPOSE_FILE} ]]; then
+        echo "Starting $START container..."
+        "${PROJECT_PATH}/bin/infra_start_pod" "${DOCKER_COMPOSE_FILE}" &
+        START_PIDS+=("$!")
+    else
+        echo "Docker compose file not found for $START. Skipping..."
+    fi
+
+done
+
+if ((${#START_PIDS[@]} > 0)); then
+    for PID in "${START_PIDS[@]}"; do
+        wait "$PID"
+    done
+fi

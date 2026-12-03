@@ -44,6 +44,10 @@ app:
   service_name_version_order: asc
   service_name_version_separator: "/"
 
+  infra_array:
+    - proxy
+    - main
+
 docker:
   custom_username_on_install: changeit
   custom_userid : 1000
@@ -117,3 +121,24 @@ projectebase:
     sistra2: true
     ws: true
     bat_sh: true
+
+portainer:
+  default_port: 9443
+  legacy_port: 9000
+  http_port: 9000
+  https_port: 9443
+
+
+
+pgadmin:
+  default_port: 80
+  http_port: 5540
+
+
+nginx:
+  domain_name: fundaciobit.org
+  server_name: __app_long_name__
+  server_protocol: https
+  host_server: __app_long_name__.fundaciobit.org
+  server_http_port: 80
+  server_https_port: 443

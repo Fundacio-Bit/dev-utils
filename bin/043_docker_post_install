@@ -43,6 +43,9 @@ done
 
 # Taking values from .env file
 
+lib_env_utils.loadenv ${PROJECT_PATH}
+echo ""
+
 isLinux=$(lib_env_utils.check_os)
 echo $isLinux
 
@@ -60,7 +63,7 @@ if [[ $isLinux -eq 1 ]]; then
 
     for service in docker.service containerd.service; do
         if systemctl cat "$service" >/dev/null 2>&1; then
-            sudo systemctl enable "$service"
+            sudo systemctl enable --now "$service"
         else
             echo "Systemd unit '$service' does not exist; skipping enable"
         fi

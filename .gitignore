@@ -39,3 +39,5 @@ openssl.cnf
 .java
 .maven
 .m2/repository/
+
+deploy/infra/**/conf/*

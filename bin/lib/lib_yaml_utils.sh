@@ -245,6 +245,11 @@ lib_yaml_utils.setenv_app_values(){
     string_array=$(lib_yaml_utils.yaml_service_array_to_string "$yaml_array" "$separator")
     lib_yaml_utils.value_to_env "APP_SERVICE_ARRAY" "${string_array}" >> "$env_file"
 
+
+    yaml_array=$(lib_yaml_utils.get_yaml_key "$yaml_file" "app.infra_array" "")
+    string_array=$(lib_yaml_utils.yaml_array_to_string "$yaml_array")
+    lib_yaml_utils.value_to_env "APP_INFRA_ARRAY" "${string_array}" >> "$env_file"
+
 }
 
 
@@ -377,6 +382,49 @@ lib_yaml_utils.setenv_projectebase_values(){
 
 }
 
+lib_yaml_utils.setenv_portainer_values(){
+    
+    local yaml_file=$1
+    local env_file=$2
+
+    lib_yaml_utils.value_to_env "PORTAINER_DEFAULT_PORT" "$(lib_yaml_utils.get_yaml_key "$yaml_file" "portainer.default_port" "9443")" >> "$env_file"
+    lib_yaml_utils.value_to_env "PORTAINER_LEGACY_PORT" "$(lib_yaml_utils.get_yaml_key "$yaml_file" "portainer.legacy_port" "9000")" >> "$env_file"
+    lib_yaml_utils.value_to_env "PORTAINER_HTTP_PORT" "$(lib_yaml_utils.get_yaml_key "$yaml_file" "portainer.http_port" "9000")" >> "$env_file"
+    lib_yaml_utils.value_to_env "PORTAINER_HTTPS_PORT" "$(lib_yaml_utils.get_yaml_key "$yaml_file" "portainer.https_port" "9443")" >> "$env_file"
+
+}
+
+
+lib_yaml_utils.setenv_pgadmin_values(){
+    
+    local yaml_file=$1
+    local env_file=$2
+
+    lib_yaml_utils.value_to_env "PGADMIN_DEFAULT_PORT" "$(lib_yaml_utils.get_yaml_key "$yaml_file" "pgadmin.default_port" "80")" >> "$env_file"
+    lib_yaml_utils.value_to_env "PGADMIN_HTTP_PORT" "$(lib_yaml_utils.get_yaml_key "$yaml_file" "pgadmin.http_port" "5540")" >> "$env_file"
+}
+
+
+
+lib_yaml_utils.setenv_nginx_values(){
+
+    local yaml_file=$1
+    local env_file=$2
+
+    lib_yaml_utils.value_to_env "NGINX_DOMAIN_NAME" "$(lib_yaml_utils.get_yaml_key "$yaml_file" "nginx.domain_name" "local")" >> "$env_file"
+    lib_yaml_utils.value_to_env "NGINX_SERVER_NAME" "$(lib_yaml_utils.get_yaml_key "$yaml_file" "nginx.server_name" "__app_long_name__")" >> "$env_file"
+    lib_yaml_utils.value_to_env "NGINX_SERVER_PROTOCOL" "$(lib_yaml_utils.get_yaml_key "$yaml_file" "nginx.server_protocol" "https")" >> "$env_file"
+    
+
+    lib_yaml_utils.value_to_env "NGINX_DEFAULT_PORT" "$(lib_yaml_utils.get_yaml_key "$yaml_file" "nginx.default_port" "80")" >> "$env_file"
+    lib_yaml_utils.value_to_env "NGINX_HTTP_PORT" "$(lib_yaml_utils.get_yaml_key "$yaml_file" "nginx.http_port" "80")" >> "$env_file"
+    lib_yaml_utils.value_to_env "NGINX_HTTPS_PORT" "$(lib_yaml_utils.get_yaml_key "$yaml_file" "nginx.https_port" "443")" >> "$env_file"
+    
+    nginx_host_ip=$(hostname -I | awk '{print $1}')
+    lib_yaml_utils.value_to_env "NGINX_HOST_IP" "$nginx_host_ip" >> "$env_file"
+}
+
+
 
 ##################################################################################################################################
 ##################################################################################################################################
@@ -452,6 +500,10 @@ lib_yaml_utils.yaml_to_env(){
         lib_yaml_utils.setenv_jdk_values "$yaml_file" "$env_file"
         lib_yaml_utils.setenv_maven_values "$yaml_file" "$env_file"
         lib_yaml_utils.setenv_projectebase_values "$yaml_file" "$env_file"
+        lib_yaml_utils.setenv_portainer_values "$yaml_file" "$env_file"
+        lib_yaml_utils.setenv_pgadmin_values "$yaml_file" "$env_file"
+        lib_yaml_utils.setenv_nginx_values "$yaml_file" "$env_file"
+
         # lib_yaml_utils.setenv_python_values "$yaml_file" "$env_file"
         # lib_yaml_utils.setenv_python_scripts_values "$yaml_file" "$env_file"
         # lib_yaml_utils.setenv_python_app_values "$yaml_file" "$env_file"

@@ -1,0 +1,35 @@
+name: main
+services:
+  portainer:
+    image: portainer/portainer-ce:latest
+    container_name: ${APP_LONG_NAME}-portainer
+    hostname: ${APP_LONG_NAME}-portainer
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    volumes:
+      - /etc/localtime:/etc/localtime:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - ../../../../data/portainer/data:/data
+    ports:
+      - ${PORTAINER_LEGACY_PORT}:9000
+      - ${PORTAINER_DEFAULT_PORT}:9443
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: ${APP_LONG_NAME}-pgadmin
+    hostname: ${APP_LONG_NAME}-pgadmin
+    user: root
+    environment:
+      - PGADMIN_DEFAULT_EMAIL=${APP_LONG_NAME}@${APP_DOMAIN_NAME}
+      - PGADMIN_DEFAULT_PASSWORD_FILE=/run/secrets/pgadmin_password
+      - PGADMIN_LISTEN_PORT=80
+    secrets:
+      - pgadmin_password
+    ports:
+      - ${PGADMIN_HTTP_PORT}:80
+    volumes:
+      - ../../../../data/var/lib/pgadmin:/var/lib/pgadmin 
+
+secrets:
+  pgadmin_password:
+    file: ../../../../data/etc/secrets/pgadmin_password.txt
