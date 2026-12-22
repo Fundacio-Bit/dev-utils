@@ -184,7 +184,7 @@ lib_env_utils.loadenv(){
         key="${strarr[0]}"
         value="${strarr[1]}"
         export $key=$(eval echo $value)
-        echo "$key : $(eval echo \${$key})" 
+        # echo "$key : $(eval echo \${$key})" 
     done < <(cat $1/.env | grep -v "#" | grep -v "^$")
 
 }

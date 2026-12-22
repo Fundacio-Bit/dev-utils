@@ -7,10 +7,12 @@ services:
     restart: unless-stopped
     security_opt:
       - no-new-privileges:true
+    environment:
+      - TRUSTED_ORIGINS=${NGINX_SERVER_NAME}.${NGINX_DOMAIN_NAME}
     volumes:
       - /etc/localtime:/etc/localtime:ro
       - /var/run/docker.sock:/var/run/docker.sock:ro
-      - ../../../../data/portainer/data:/data
+      - ../../../../../data/portainer/data:/data
     ports:
       - ${PORTAINER_LEGACY_PORT}:9000
       - ${PORTAINER_DEFAULT_PORT}:9443
@@ -28,8 +30,8 @@ services:
     ports:
       - ${PGADMIN_HTTP_PORT}:80
     volumes:
-      - ../../../../data/var/lib/pgadmin:/var/lib/pgadmin 
+      - ../../../../../data/pgadmin/var/lib/pgadmin:/var/lib/pgadmin 
 
 secrets:
   pgadmin_password:
-    file: ../../../../data/etc/secrets/pgadmin_password.txt
+    file: ../../../../../data/etc/secrets/pgadmin_password.txt

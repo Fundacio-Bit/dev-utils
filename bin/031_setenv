@@ -39,4 +39,8 @@ for lib in $LIB_PATH/lib*.sh; do
     source ${lib}
 done
 
-lib_yaml_utils.setenv
+APP_PROJECT_PATH="$(dirname $PROJECT_PATH)"
+
+echo "App project path at ${APP_PROJECT_PATH}"
+
+lib_yaml_utils.setenv $APP_PROJECT_PATH

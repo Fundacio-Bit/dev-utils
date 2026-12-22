@@ -1,0 +1,157 @@
+{
+    "realm": "GOIB",
+    "enabled": true,
+    "clients": [
+        {
+            "clientId": "goib-default",
+            "description": "Autenticación de aplicaciones (entorno de desarrollo local)",
+            "enabled": true,
+            "publicClient": true,
+            "standardFlowEnabled": true,
+            "implicitFlowEnabled": false,
+            "directAccessGrantsEnabled": true,
+            "authorizationServicesEnabled": false,
+            "rootUrl": "http://${KEYCLOAK_SERVER_NAME}.${KEYCLOAK_DOMAIN_NAME}/",
+            "redirectUris": [
+                "https://${KEYCLOAK_SERVER_NAME}.${KEYCLOAK_DOMAIN_NAME}/*",
+                "http://${KEYCLOAK_SERVER_NAME}.${KEYCLOAK_DOMAIN_NAME}/*"
+            ],
+            "adminUrl": "https://${KEYCLOAK_SERVER_NAME}.${KEYCLOAK_DOMAIN_NAME}:${KEYCLOAK_HTTPS_PORT}/",
+            "webOrigins": [
+                "*"
+            ],
+            "attributes": {
+                "login_theme": "keycloak"
+            },
+            "protocolMappers": [
+                {
+                    "name": "client roles",
+                    "protocol": "openid-connect",
+                    "protocolMapper": "oidc-usermodel-client-role-mapper",
+                    "consentRequired": false,
+                    "config": {
+                        "introspection.token.claim": "true",
+                        "multivalued": "true",
+                        "userinfo.token.claim": "false",
+                        "id.token.claim": "true",
+                        "lightweight.claim": "false",
+                        "access.token.claim": "true",
+                        "claim.name": "resource_access.${client_id}.roles",
+                        "jsonType.label": "String",
+                        "usermodel.clientRoleMapping.clientId": "goib-default"
+          }
+        }
+            ]
+        },
+        {
+            "clientId": "goib-ws",
+            "description": "Autenticación de servicios API REST (entorno de desarrollo local)",
+            "enabled": true,
+            "clientAuthenticatorType": "client-secret",
+            "secret": "e73e8e95-d88c-42bf-a76b-273be6708018",
+            "bearerOnly" : true,
+            "publicClient": false,
+            "standardFlowEnabled": true,
+            "implicitFlowEnabled": false,
+            "directAccessGrantsEnabled": true,
+            "serviceAccountsEnabled": true,
+            "authorizationServicesEnabled": true,
+            "redirectUris": [
+                "*"
+            ],
+            "webOrigins": [
+                "*"
+            ]
+        }
+    ],
+    "users": [
+        {
+            "username": "u999000",
+            "enabled": true,
+            "firstName": "Usuari",
+            "lastName": "Goib",
+            "email":"u999000@goib.es",
+            "credentials": [
+                {
+                    "type": "password",
+                    "value": "u999000"
+                }
+            ],
+            "clientRoles": {
+                    "goib-default": [
+                        "EBO_SUPERVISOR", "EMS_RESP", "EMS_ADMIN", "EBO_USER", "EBO_ADMIN", "ECD_USER", "ECD_ADMIN"
+                    ]
+            }
+        },
+        {   
+            "username": "",
+            "enabled": true,
+            "credentials": [
+                {
+                    "type": "password",
+                    "value": ""
+                }
+            ],
+            "clientRoles": {
+                    "goib-ws": [
+                        "EBO_SUPERVISOR"
+                    ]
+            }
+        }
+    ],
+    "roles": {  
+        "client": {
+            "goib-default": [
+                {
+                   "name": "EBO_SUPERVISOR",
+                   "description": "Administrator privileges",
+                   "composite": false,
+                   "clientRole": true
+                },
+                {
+                   "name": "EMS_ADMIN",
+                   "description": "Emiserv Administrador",
+                   "composite": false,
+                   "clientRole": true
+                },
+                {
+                   "name": "EMS_RESP",
+                   "description": "Emiserv Responsable",
+                   "composite": false,
+                   "clientRole": true
+                },
+                {
+                   "name": "EBO_USER",
+                   "description": "EmiservBackoffice Administrador",
+                   "composite": false,
+                   "clientRole": true
+                },
+                {
+                   "name": "EBO_ADMIN",
+                   "description": "EmiservBackoffice Usuari",
+                   "composite": false,
+                   "clientRole": true
+                },
+                {
+                   "name": "ECD_USER",
+                   "description": "EmiservCedent Administrador",
+                   "composite": false,
+                   "clientRole": true
+                },
+                {
+                   "name": "ECD_ADMIN",
+                   "description": "EmiservCedent Usuari",
+                   "composite": false,
+                   "clientRole": true
+                }
+                ],
+            "goib-ws": [
+                {
+                   "name": "EBO_SUPERVISOR",
+                   "description": "Administrator privileges",
+                   "composite": false,
+                   "clientRole": true
+                }]
+        }
+    }
+}

@@ -47,55 +47,91 @@ echo ""
 isLinux=$(lib_env_utils.check_os)
 echo $isLinux
 
-setup_proxy(){
+setup_conf_file(){
 
-    local NGINX_CONF_PATH=$1/conf
-    local NGINX_CONF_FILE=default.conf
-    
-    CFPATH=$NGINX_CONF_PATH
+    echo Setting up configuration file from template for $1/$2
+
+    local setup_path=$1
+    local setup_file=$2
+    local vars=$3
+
+    CFPATH=$setup_path
+    CONF_FILE=$setup_file
+    FILTER_VARS=$vars
+
     echo "Processing: "$CFPATH
     TEMPLATE_FOLDER=$CFPATH.template.d
     SETTINGS_FOLDER=$CFPATH
 
-    FILTER_VARS='${NGINX_SERVER_NAME} ${NGINX_DOMAIN_NAME} ${SSL_NAMESERVER} ${PORTAINER_LEGACY_PORT} ${PGADMIN_HTTP_PORT}'
+    echo "TEMPLATE_FOLDER: "$TEMPLATE_FOLDER
+    echo "SETTINGS_FOLDER: "$SETTINGS_FOLDER
+    echo "CONF_FILE: "$CONF_FILE
 
-    if [ "$NGINX_CONF_FILE" == "" ]; then
+    if [ "$CONF_FILE" == "" ]; then
         # Deploy dir value is empty
         echo  =================================================================
-        echo    Definex la variable d\'entorn NGINX_CONF_FILE apuntant al
-        echo    directori de configuracio del NGINX 
+        echo    Definex la variable d\'entorn CONF_FILE apuntant al
+        echo    directori ${CFPATH} 
         echo  =================================================================
     else
-        if [[ -f "$TEMPLATE_FOLDER/$NGINX_CONF_FILE" ]]; then
-            echo Copying $TEMPLATE_FOLDER/$NGINX_CONF_FILE to $NGINX_CONF_PATH
+        if [[ -f "$TEMPLATE_FOLDER/$CONF_FILE" ]]; then
+            echo Copying $TEMPLATE_FOLDER/$CONF_FILE to $SETTINGS_FOLDER
             mkdir -p $SETTINGS_FOLDER
-            #cp $TEMPLATE_FOLDER/$NGINX_CONF_FILE $SETTINGS_FOLDER/default.conf
-            envsubst "$FILTER_VARS" < "$TEMPLATE_FOLDER/$NGINX_CONF_FILE" > "$SETTINGS_FOLDER/default.conf"
+            envsubst "$FILTER_VARS" < "$TEMPLATE_FOLDER/$CONF_FILE" > "$SETTINGS_FOLDER/$CONF_FILE"
         fi
     fi
 
 }
 
-setup_main(){
-    local cfpath=$1
-    
+setup_main_secrets(){
+
     touch $SECRETS_FOLDER_PATH/pgadmin_password.txt
     chmod 600 $SECRETS_FOLDER_PATH/pgadmin_password.txt
     
 }
 
+setup_keycloak_secrets(){
 
-setup_conf(){
+    touch $SECRETS_FOLDER_PATH/keycloak_admin_password.txt
+    chmod 600 $SECRETS_FOLDER_PATH/keycloak_admin_password.txt
 
-    local pod=$1
-    local cp=$2
-    
-    case $pod in
-        proxy)
-        setup_proxy $cp
+    touch $SECRETS_FOLDER_PATH/keycloak_db_password.txt
+    chmod 600 $SECRETS_FOLDER_PATH/keycloak_db_password.txt
+
+}
+
+
+setup_all(){
+
+    local start_value=$1
+
+    SECRETS_FOLDER_PATH=${PROJECT_PATH}/${DATA_BASE_PATH}/etc/secrets
+    mkdir -p ${SECRETS_FOLDER_PATH}
+    chmod 700 ${SECRETS_FOLDER_PATH}
+
+    INFRA_PATH=${PROJECT_PATH}/deploy/infra/stacks
+
+    CFPATH=${INFRA_PATH}/${start_value}/conf
+    echo Setup ${start_value} folder ${CFPATH}
+
+    FILTER_VARS_PROXY='${NGINX_SERVER_NAME} ${NGINX_DOMAIN_NAME} ${SSL_NAMESERVER} ${PORTAINER_LEGACY_PORT} ${PGADMIN_HTTP_PORT}'
+    FILTER_VARS_KEYCLOAK='${KEYCLOAK_SERVER_NAME} ${KEYCLOAK_SERVER_DOMAIN} ${KEYCLOAK_HTTPS_PORT} ${KEYCLOAK_HTTP_PORT}'
+
+    case $start_value in
+        nginx)        
+            FILTER_VARS="$FILTER_VARS_PROXY $FILTER_VARS_KEYCLOAK"
+            setup_conf_file ${CFPATH} ${NGINX_DEFAULT_CONF_FILE} "$FILTER_VARS"
         ;;
         main)
-        setup_main $cp
+            setup_main_secrets
+        ;;
+        keycloak)
+            FILTER_VARS="$FILTER_VARS_KEYCLOAK"
+            setup_keycloak_secrets
+            setup_conf_file ${CFPATH} ${KEYCLOAK_DEFAULT_CONF_FILE} "$FILTER_VARS"
+            setup_conf_file ${CFPATH} "pg_hba.conf" "$FILTER_VARS"
+            setup_conf_file ${CFPATH} "postgresql.conf" "$FILTER_VARS"
+
         ;;
         *)
         # unknown option
@@ -105,24 +141,12 @@ setup_conf(){
 
 main(){
 
-    SECRETS_FOLDER_PATH=${PROJECT_PATH}/${DATA_BASE_PATH}/etc/secrets
-
-    mkdir -p ${SECRETS_FOLDER_PATH}
-
-    chmod 700 ${SECRETS_FOLDER_PATH}
-
     IFS=' '
     #Read the split words into an array based on space delimiter
     read -a START_ARRAY <<< ${APP_INFRA_ARRAY}
 
-    INFRA_PATH=${PROJECT_PATH}/deploy/infra
-
     for START in ${START_ARRAY[*]}; do
-    
-        CFPATH=${INFRA_PATH}/${START}
-        echo Setup ${START} folder ${CFPATH}
-        setup_conf ${START} ${CFPATH}
-
+        setup_all ${START}
     done
 
 }

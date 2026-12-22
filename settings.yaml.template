@@ -2,7 +2,15 @@
 # Settings configuration file in YAML format
 # __a_variable_in_this_format__ is automatically overwritten by the process. Modify at your own risk.
 # Morever, do not assign values __in_this_format__ unless you had written the code to process them.
+# We recommend to write that code in the dev-utils/bin/021_settings_yaml script, 
+# which will automatically replace the variables in this format with their corresponding values.
+# Use following as example
+# sed -i "s/__app_long_name__/$LONG_PROJECT_NAME/g" $SETTINGS_FILE
+# Add sed commands for each variable you want to replace in the settings.yaml file. 
+# Althoug we recommend using sed, feel free to use any other tool or method you prefer to replace the variables
+# as long as you know what you are doing.
 # Otherwise, its value will remain unchanged and could be wrong. You better assign useful values.
+# See the dev-utils/bin/021_settings_yaml script for more details.
 
 # App Configuration Section
 app:
@@ -45,8 +53,9 @@ app:
   service_name_version_separator: "/"
 
   infra_array:
-    - proxy
+    - nginx
     - main
+    - keycloak
 
 docker:
   custom_username_on_install: changeit
@@ -58,12 +67,9 @@ data:
   subfolders:
     - etc
     - var
+    - var/log
 
 ssl:
-  #cert_path: /etc/ssl/certs
-  #key_path: /etc/ssl/private
-  #cert_file: __cert_file__
-  #key_file: __key_file__
   certs_path: ../data/etc/ssl/certs
   cacerts_path: ../data/etc/ssl/cacerts
   nameca: __app_long_name__CA
@@ -142,3 +148,33 @@ nginx:
   host_server: __app_long_name__.fundaciobit.org
   server_http_port: 80
   server_https_port: 443
+  default_conf_file: default.conf
+
+
+keycloak:
+  default_conf_file: import-goib-realm.json
+  admin_username: admin
+  health_enabled: true
+  metrics_enabled: true
+  proxy_headers: xforwarded
+  server_domain: fundaciobit.org
+  server_name: idp.__app_long_name__
+  server_protocol: https
+  hostname: idp.__app_long_name__.fundaciobit.org
+  http_port: 8080
+  https_port: 8443
+  db:
+    vendor: postgres
+    hostname: db.__app_long_name__.fundaciobit.org
+    port: 5541
+    url_host: __app_long_name__-keycloak-db
+    url_port: 5432
+    url_database: keycloak
+    url_schema: keycloak
+    username: keycloak
+  log:
+    level: DEBUG
+    console_level: DEBUG
+    file_level: DEBUG
+
+

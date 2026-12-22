@@ -208,6 +208,11 @@ lib_yaml_utils.setenv_app_values(){
 
     local yaml_file=$1
     local env_file=$2
+    local root_project_path=$3
+
+    app_project_path="$root_project_path"
+    lib_yaml_utils.value_to_env "APP_PROJECT_PATH" "$app_project_path" >> "$env_file"
+
 
     lib_yaml_utils.value_to_env "APP_LONG_NAME" "$(lib_yaml_utils.get_yaml_key "$yaml_file" "app.long_name" "cod-app")" >> "$env_file"
     lib_yaml_utils.value_to_env "APP_SHORT_NAME" "$(lib_yaml_utils.get_yaml_key "$yaml_file" "app.short_name" "app")" >> "$env_file"
@@ -419,9 +424,48 @@ lib_yaml_utils.setenv_nginx_values(){
     lib_yaml_utils.value_to_env "NGINX_DEFAULT_PORT" "$(lib_yaml_utils.get_yaml_key "$yaml_file" "nginx.default_port" "80")" >> "$env_file"
     lib_yaml_utils.value_to_env "NGINX_HTTP_PORT" "$(lib_yaml_utils.get_yaml_key "$yaml_file" "nginx.http_port" "80")" >> "$env_file"
     lib_yaml_utils.value_to_env "NGINX_HTTPS_PORT" "$(lib_yaml_utils.get_yaml_key "$yaml_file" "nginx.https_port" "443")" >> "$env_file"
-    
+    lib_yaml_utils.value_to_env "NGINX_DEFAULT_CONF_FILE" "$(lib_yaml_utils.get_yaml_key "$yaml_file" "nginx.default_conf_file" "default.conf")" >> "$env_file"
+
     nginx_host_ip=$(hostname -I | awk '{print $1}')
     lib_yaml_utils.value_to_env "NGINX_HOST_IP" "$nginx_host_ip" >> "$env_file"
+}
+
+lib_yaml_utils.setenv_keycloak_values(){
+
+    local yaml_file=$1
+    local env_file=$2
+
+    lib_yaml_utils.value_to_env "KEYCLOAK_DEFAULT_CONF_FILE" "$(lib_yaml_utils.get_yaml_key "$yaml_file" "keycloak.default_conf_file" "import-goib-realm.json")" >> "$env_file"
+    lib_yaml_utils.value_to_env "KEYCLOAK_ADMIN_USERNAME" "$(lib_yaml_utils.get_yaml_key "$yaml_file" "keycloak.admin_username" "admin")" >> "$env_file"
+    lib_yaml_utils.value_to_env "KEYCLOAK_HEALTH_ENABLED" "$(lib_yaml_utils.get_yaml_key "$yaml_file" "keycloak.health_enabled" "true")" >> "$env_file"
+    lib_yaml_utils.value_to_env "KEYCLOAK_METRICS_ENABLED" "$(lib_yaml_utils.get_yaml_key "$yaml_file" "keycloak.metrics_enabled" "true")" >> "$env_file"
+    lib_yaml_utils.value_to_env "KEYCLOAK_PROXY_HEADERS" "$(lib_yaml_utils.get_yaml_key "$yaml_file" "keycloak.proxy_headers" "xforwarded")" >> "$env_file"
+    lib_yaml_utils.value_to_env "KEYCLOAK_SERVER_DOMAIN" "$(lib_yaml_utils.get_yaml_key "$yaml_file" "keycloak.server_domain" "local")" >> "$env_file"
+    lib_yaml_utils.value_to_env "KEYCLOAK_SERVER_NAME" "$(lib_yaml_utils.get_yaml_key "$yaml_file" "keycloak.server_name" "__app_long_name__")" >> "$env_file"
+    lib_yaml_utils.value_to_env "KEYCLOAK_SERVER_PROTOCOL" "$(lib_yaml_utils.get_yaml_key "$yaml_file" "keycloak.server_protocol" "https")" >> "$env_file"
+    lib_yaml_utils.value_to_env "KEYCLOAK_HOSTNAME" "$(lib_yaml_utils.get_yaml_key "$yaml_file" "keycloak.hostname" "__app_long_name__")" >> "$env_file"
+    lib_yaml_utils.value_to_env "KEYCLOAK_HTTP_PORT" "$(lib_yaml_utils.get_yaml_key "$yaml_file" "keycloak.http_port" "8080")" >> "$env_file"
+    lib_yaml_utils.value_to_env "KEYCLOAK_HTTPS_PORT" "$(lib_yaml_utils.get_yaml_key "$yaml_file" "keycloak.https_port" "8443")" >> "$env_file"
+
+    lib_yaml_utils.value_to_env "KEYCLOAK_DB" "$(lib_yaml_utils.get_yaml_key "$yaml_file" "keycloak.db.vendor" "postgres")" >> "$env_file"
+    lib_yaml_utils.value_to_env "KEYCLOAK_DB_HOSTNAME" "$(lib_yaml_utils.get_yaml_key "$yaml_file" "keycloak.db.hostname" "db.__app_long_name__.fundaciobit.org")" >> "$env_file"
+    lib_yaml_utils.value_to_env "KEYCLOAK_DB_PORT" "$(lib_yaml_utils.get_yaml_key "$yaml_file" "keycloak.db.port" "5541")" >> "$env_file"
+    lib_yaml_utils.value_to_env "KEYCLOAK_DB_URL_HOST" "$(lib_yaml_utils.get_yaml_key "$yaml_file" "keycloak.db.url_host" "db.__app_long_name__.fundaciobit.org")" >> "$env_file"
+    lib_yaml_utils.value_to_env "KEYCLOAK_DB_URL_PORT" "$(lib_yaml_utils.get_yaml_key "$yaml_file" "keycloak.db.url_port" "5432")" >> "$env_file"
+    lib_yaml_utils.value_to_env "KEYCLOAK_DB_URL_DATABASE" "$(lib_yaml_utils.get_yaml_key "$yaml_file" "keycloak.db.url_database" "keycloak")" >> "$env_file"
+    lib_yaml_utils.value_to_env "KEYCLOAK_DB_URL_SCHEMA" "$(lib_yaml_utils.get_yaml_key "$yaml_file" "keycloak.db.url_schema" "keycloak")" >> "$env_file"
+    lib_yaml_utils.value_to_env "KEYCLOAK_DB_USERNAME" "$(lib_yaml_utils.get_yaml_key "$yaml_file" "keycloak.db.username" "keycloak")" >> "$env_file"
+
+    lib_yaml_utils.value_to_env "KEYCLOAK_LOG_LEVEL" "$(lib_yaml_utils.get_yaml_key "$yaml_file" "keycloak.log_level" "INFO")" >> "$env_file"
+    lib_yaml_utils.value_to_env "KEYCLOAK_LOG_CONSOLE_LEVEL" "$(lib_yaml_utils.get_yaml_key "$yaml_file" "keycloak.log_console_level" "DEBUG")" >> "$env_file"
+    lib_yaml_utils.value_to_env "KEYCLOAK_LOG_FILE_LEVEL" "$(lib_yaml_utils.get_yaml_key "$yaml_file" "keycloak.log_file_level" "DEBUG")" >> "$env_file"
+
+
+
+
+    keycloak_host_ip=$(hostname -I | awk '{print $1}')
+    lib_yaml_utils.value_to_env "KEYCLOAK_HOST_IP" "$keycloak_host_ip" >> "$env_file"
+
 }
 
 
@@ -488,11 +532,12 @@ lib_yaml_utils.yaml_to_env(){
     
     local yaml_file=$1
     local env_file=$2
+    local root_project_path=$3
 
     if [ -f "$yaml_file" ]; then
         echo "Found $yaml_file"
 
-        lib_yaml_utils.setenv_app_values "$yaml_file" "$env_file"
+        lib_yaml_utils.setenv_app_values "$yaml_file" "$env_file" "$root_project_path"
         lib_yaml_utils.setenv_app_expanded_values "$yaml_file" "$env_file"
         lib_yaml_utils.setenv_docker_values "$yaml_file" "$env_file"
         lib_yaml_utils.setenv_data_values "$yaml_file" "$env_file"
@@ -503,7 +548,7 @@ lib_yaml_utils.yaml_to_env(){
         lib_yaml_utils.setenv_portainer_values "$yaml_file" "$env_file"
         lib_yaml_utils.setenv_pgadmin_values "$yaml_file" "$env_file"
         lib_yaml_utils.setenv_nginx_values "$yaml_file" "$env_file"
-
+        lib_yaml_utils.setenv_keycloak_values "$yaml_file" "$env_file"
         # lib_yaml_utils.setenv_python_values "$yaml_file" "$env_file"
         # lib_yaml_utils.setenv_python_scripts_values "$yaml_file" "$env_file"
         # lib_yaml_utils.setenv_python_app_values "$yaml_file" "$env_file"
@@ -521,6 +566,7 @@ lib_yaml_utils.yaml_to_env(){
 
 lib_yaml_utils.setenv(){
    
+    local root_project_path=$1
 
     if [[ $(lib_yaml_utils.check_yaml) != "/dev/null" ]]; then
         touch .environment
@@ -531,7 +577,7 @@ lib_yaml_utils.setenv(){
             else
                 echo "Loading: "$FILE
                 echo $'\n' >> .environment
-                lib_yaml_utils.yaml_to_env $FILE .environment
+                lib_yaml_utils.yaml_to_env $FILE .environment ${root_project_path}
             fi
         done
         mv .environment .env

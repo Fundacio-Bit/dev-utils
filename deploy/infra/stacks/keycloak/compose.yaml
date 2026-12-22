@@ -1,0 +1,90 @@
+name: keycloak
+services:
+  keycloak:
+    image: quay.io/keycloak/keycloak:latest
+    container_name: ${APP_LONG_NAME}-keycloak
+    hostname: ${APP_LONG_NAME}-keycloak
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      - TZ=Europe/Madrid
+      - KC_BOOTSTRAP_ADMIN_USERNAME=${KEYCLOAK_ADMIN_USERNAME}
+      - KC_LOG=console,file
+      - KC_LOG_CONSOLE_LEVEL=${KEYCLOAK_LOG_CONSOLE_LEVEL}
+      - KC_LOG_FILE_LEVEL=${KEYCLOAK_LOG_FILE_LEVEL}
+      - KC_LOG_LEVEL=${KEYCLOAK_LOG_LEVEL}
+      - KC_DB=${KEYCLOAK_DB}
+      - KC_DB_URL_HOST=${APP_LONG_NAME}-keycloak-db
+      - KC_DB_URL_PORT=5432
+      - KC_DB_URL_DATABASE=${KEYCLOAK_DB_URL_DATABASE}
+      - KC_DB_URL_SCHEMA=${KEYCLOAK_DB_URL_SCHEMA}
+      - KC_DB_USERNAME=${KEYCLOAK_DB_USERNAME}
+      - KC_HOSTNAME=${KEYCLOAK_HOSTNAME}
+      - KC_HEALTH_ENABLED=${KEYCLOAK_HEALTH_ENABLED}
+      - KC_METRICS_ENABLED=${KEYCLOAK_METRICS_ENABLED}
+      - KC_HTTP_ENABLED=true
+      - KC_HTTP_PORT=8080
+      - KC_HTTPS_PORT=8443
+      - KC_PROXY_HEADERS=${KEYCLOAK_PROXY_HEADERS}
+    secrets:
+      - keycloak_admin_password
+      - keycloak_db_password
+    extra_hosts:
+      - "${KEYCLOAK_SERVER_NAME}.${KEYCLOAK_SERVER_DOMAIN}:${KEYCLOAK_HOST_IP}"
+    ports:
+      - ${KEYCLOAK_HTTP_PORT}:8080
+      - ${KEYCLOAK_HTTPS_PORT}:8443
+    volumes: 
+      - ../../../../../data/var/log/keycloak:/opt/keycloak/data/log
+    user: root
+    entrypoint: /bin/sh
+    command:
+      - -ec
+      - |
+        export KC_DB_PASSWORD="$$(tr -d '\r\n' < /run/secrets/keycloak_db_password)"
+        export KC_BOOTSTRAP_ADMIN_PASSWORD="$$(tr -d '\r\n' < /run/secrets/keycloak_admin_password)"
+        exec /opt/keycloak/bin/kc.sh start --verbose
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          bash -c 'exec 3<>/dev/tcp/127.0.0.1/9000;
+          printf "GET /health/ready HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n" >&3;
+          head -n 1 <&3 | grep -q " 200 "'
+      interval: 30s
+      timeout: 10s
+      retries: 10
+      start_period: 60s
+  postgres:
+    image: postgres:15.2-alpine
+    container_name: ${APP_LONG_NAME}-keycloak-db
+    hostname: ${APP_LONG_NAME}-keycloak-db
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    ports:
+      - ${KEYCLOAK_DB_PORT}:5432
+    volumes:
+      - ../../scripts/postgresql/docker-entrypoint-initdb.d/00_initdb.sh:/docker-entrypoint-initdb.d/00_initdb.sh:ro
+      - ../../../../../data/keycloak/var/lib/postgresql/data:/var/lib/postgresql/data
+      - ../../../../../data/keycloak/var/lib/postgresql/backup:/var/lib/postgresql/backup
+    environment:
+      - POSTGRES_PASSWORD_FILE=/run/secrets/postgres_password
+      - LONG_APP_NAME=keycloak
+      - SHORT_APP_NAME=kc
+      - PGTABLESPACES=/var/lib/postgresql/data/tablespaces
+      - LANG=es_ES.UTF-8
+      - LANGUAGE=es_ES:es
+      - LC_ALL=es_ES.UTF-8
+    secrets:
+      - postgres_password
+    
+
+secrets:
+  keycloak_admin_password:
+    file: ../../../../../data/etc/secrets/keycloak_admin_password.txt
+  keycloak_db_password:
+    file: ../../../../../data/etc/secrets/keycloak_db_password.txt
+  postgres_password:
+    file: ../../../../../data/etc/secrets/postgres_password.txt

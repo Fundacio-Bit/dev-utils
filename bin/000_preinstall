@@ -88,24 +88,13 @@ install_certificates(){
 
 main (){
 
-    local all=$1
-
-    if [ -z "${all}" ] || [ ! -d "${all}" ]; then
-        all="--partial"
-    fi
-
-
-    if [[ $all == "--none" ]]; then
-        install_prerequisites
-        settings_from_template
-    fi
-
+  
+    install_prerequisites
+    settings_from_template
     setenv
-    install_prerequisites_post_settings
-
-    if [[ $all == "--all" ]]; then
-        install_certificates
-    fi
+    #install_prerequisites_post_settings
+    install_certificates
+    
 
 }
 
