@@ -26,11 +26,13 @@ Clear environment backup files
     exit
 fi
 
+myself=$(basename "$0")
+
 echo ""
 PROJECT_PATH="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && cd .. && pwd )"
-echo "[$(date +"%Y-%m-%d %T")] Project path at ${PROJECT_PATH}"
+echo "[$(date +"%Y-%m-%d %T")] $myself: Project path at ${PROJECT_PATH}"
 echo ""
-echo "[$(date +"%Y-%m-%d %T")] Clearing backup files..."
+echo "[$(date +"%Y-%m-%d %T")] $myself: Clearing backup files..."
 echo ""
 
 SETTINGS_FILE=""
@@ -39,7 +41,7 @@ BACKUP_FILE=""
 main(){
 
   for FILE in ./*.backup; do
-      echo "[$(date +"%Y-%m-%d %T")] Removing backup file: "$FILE
+      echo "[$(date +"%Y-%m-%d %T")] $myself: Removing backup file: "$FILE
       rm -f $FILE
   done 
 

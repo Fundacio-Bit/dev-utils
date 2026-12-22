@@ -26,11 +26,13 @@ Creates an .env file from xx_XXenv files in alpabethical order
     exit
 fi
 
+myself=$(basename "$0")
+
 echo ""
 PROJECT_PATH="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && cd .. && pwd )"
-echo "[$(date +"%Y-%m-%d %T")] Project path at $PROJECT_PATH"
+echo "[$(date +"%Y-%m-%d %T")] $myself: Project path at $PROJECT_PATH"
 echo ""
-echo "[$(date +"%Y-%m-%d %T")] Getting to create folder..."
+echo "[$(date +"%Y-%m-%d %T")] $myself: Getting to create folder..."
 echo ""
 
 LIB_PATH=$PROJECT_PATH/bin/lib
@@ -41,6 +43,6 @@ done
 
 APP_PROJECT_PATH="$(dirname $PROJECT_PATH)"
 
-echo "App project path at ${APP_PROJECT_PATH}"
+echo "[$(date +"%Y-%m-%d %T")] $myself: App project path at ${APP_PROJECT_PATH}"
 
 lib_yaml_utils.setenv $APP_PROJECT_PATH

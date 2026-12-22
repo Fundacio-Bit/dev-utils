@@ -26,11 +26,13 @@ Creates custom deploy files from template
     exit
 fi
 
+myself=$(basename "$0")
+
 echo ""
 PROJECT_PATH="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && cd .. && pwd )"
-echo "[$(date +"%Y-%m-%d %T")] Project path at $PROJECT_PATH"
+echo "[$(date +"%Y-%m-%d %T")] $myself: Project path at $PROJECT_PATH"
 echo ""
-echo "[$(date +"%Y-%m-%d %T")] Setting .template files..."
+echo "[$(date +"%Y-%m-%d %T")] $myself: Setting .template files..."
 echo ""
 
 LIB_PATH=$PROJECT_PATH/bin/lib
@@ -45,11 +47,11 @@ lib_env_utils.loadenv ${PROJECT_PATH}
 echo ""
 
 isLinux=$(lib_env_utils.check_os)
-echo "[$(date +"%Y-%m-%d %T")] Check_os value for linux is: $isLinux (1 means Linux, 0 means other)"
+echo "[$(date +"%Y-%m-%d %T")] $myself: Check_os value for linux is: $isLinux (1 means Linux, 0 means other)"
 
 setup_conf_file(){
 
-    echo "[$(date +"%Y-%m-%d %T")] Setting up configuration file from template for $1/$2"
+    echo "[$(date +"%Y-%m-%d %T")] $myself: Setting up configuration file from template for $1/$2"
 
     local setup_path=$1
     local setup_file=$2
@@ -59,23 +61,23 @@ setup_conf_file(){
     CONF_FILE=$setup_file
     FILTER_VARS=$vars
 
-    echo "[$(date +"%Y-%m-%d %T")] Processing: "$CFPATH
+    echo "[$(date +"%Y-%m-%d %T")] $myself: Processing: "$CFPATH
     TEMPLATE_FOLDER=$CFPATH.template.d
     SETTINGS_FOLDER=$CFPATH
 
-    echo "[$(date +"%Y-%m-%d %T")] TEMPLATE_FOLDER: "$TEMPLATE_FOLDER
-    echo "[$(date +"%Y-%m-%d %T")] SETTINGS_FOLDER: "$SETTINGS_FOLDER
-    echo "[$(date +"%Y-%m-%d %T")] CONF_FILE: "$CONF_FILE
+    echo "[$(date +"%Y-%m-%d %T")] $myself: TEMPLATE_FOLDER: "$TEMPLATE_FOLDER
+    echo "[$(date +"%Y-%m-%d %T")] $myself: SETTINGS_FOLDER: "$SETTINGS_FOLDER
+    echo "[$(date +"%Y-%m-%d %T")] $myself: CONF_FILE: "$CONF_FILE
 
     if [ "$CONF_FILE" == "" ]; then
         # Deploy dir value is empty
-        echo "[$(date +"%Y-%m-%d %T")]  ================================================================="
-        echo "[$(date +"%Y-%m-%d %T")]    Definex la variable d\'entorn CONF_FILE apuntant al"
-        echo "[$(date +"%Y-%m-%d %T")]    directori ${CFPATH} "
-        echo "[$(date +"%Y-%m-%d %T")]  ================================================================="
+        echo "[$(date +"%Y-%m-%d %T")] $myself:  ================================================================="
+        echo "[$(date +"%Y-%m-%d %T")] $myself:     Definex la variable d\'entorn CONF_FILE apuntant al"
+        echo "[$(date +"%Y-%m-%d %T")] $myself:    directori ${CFPATH} "
+        echo "[$(date +"%Y-%m-%d %T")] $myself:  ================================================================="
     else
         if [[ -f "$TEMPLATE_FOLDER/$CONF_FILE" ]]; then
-            echo "[$(date +"%Y-%m-%d %T")] Copying $TEMPLATE_FOLDER/$CONF_FILE to $SETTINGS_FOLDER"
+            echo "[$(date +"%Y-%m-%d %T")] $myself: Copying $TEMPLATE_FOLDER/$CONF_FILE to $SETTINGS_FOLDER"
             mkdir -p $SETTINGS_FOLDER
             envsubst "$FILTER_VARS" < "$TEMPLATE_FOLDER/$CONF_FILE" > "$SETTINGS_FOLDER/$CONF_FILE"
         fi
@@ -112,7 +114,7 @@ setup_all(){
     INFRA_PATH=${PROJECT_PATH}/deploy/infra/stacks
 
     CFPATH=${INFRA_PATH}/${start_value}/conf
-    echo "[$(date +"%Y-%m-%d %T")] Setting up ${start_value} folder ${CFPATH}"
+    echo "[$(date +"%Y-%m-%d %T")] $myself: Setting up ${start_value} folder ${CFPATH}"
 
     FILTER_VARS_PROXY='${NGINX_SERVER_NAME} ${NGINX_DOMAIN_NAME} ${SSL_NAMESERVER} ${PORTAINER_LEGACY_PORT} ${PGADMIN_HTTP_PORT}'
     FILTER_VARS_KEYCLOAK='${KEYCLOAK_SERVER_NAME} ${KEYCLOAK_SERVER_DOMAIN} ${KEYCLOAK_HTTPS_PORT} ${KEYCLOAK_HTTP_PORT}'

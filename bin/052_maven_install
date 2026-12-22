@@ -26,11 +26,13 @@ Downloads and installs maven binaries
     exit
 fi
 
+myself=$(basename "$0")
+
 echo ""
 PROJECT_PATH="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && cd .. && pwd )"
-echo "[$(date +"%Y-%m-%d %T")] Project path at $PROJECT_PATH"
+echo "[$(date +"%Y-%m-%d %T")] $myself: Project path at $PROJECT_PATH"
 echo ""
-echo "[$(date +"%Y-%m-%d %T")] Installing Maven..."
+echo "[$(date +"%Y-%m-%d %T")] $myself: Installing Maven..."
 echo ""
 
 LIB_PATH=$PROJECT_PATH/bin/lib
@@ -49,13 +51,13 @@ MAVEN_TARGET=${MAVEN_BASE_PATH}
 main(){
 
     isLinux=$(lib_env_utils.check_os)
-    echo "[$(date +"%Y-%m-%d %T")] Check_os value for linux is: $isLinux (1 means Linux, 0 means other)"
+    echo "[$(date +"%Y-%m-%d %T")] $myself: Check_os value for linux is: $isLinux (1 means Linux, 0 means other)"
 
     if [[ $isLinux -eq 1 ]]; then
         MAVEN_FILE=${MAVEN_LINUX_FILE}
         MAVEN_URL=${MAVEN_BASE_URL}${MAVEN_FILE}
         echo ""
-        echo "[$(date +"%Y-%m-%d %T")] Downloading" $MAVEN_URL "to" $MAVEN_TARGET
+        echo "[$(date +"%Y-%m-%d %T")] $myself: Downloading" $MAVEN_URL "to" $MAVEN_TARGET
         echo ""
         wget $MAVEN_URL -P $MAVEN_TARGET
         tar -zxvf $MAVEN_TARGET/$MAVEN_FILE --directory $MAVEN_TARGET
@@ -63,7 +65,7 @@ main(){
         MAVEN_FILE=${MAVEN_WINDOWS_FILE}
         MAVEN_URL=${MAVEN_BASEURL}${MAVEN_FILE}
         echo ""
-        echo "[$(date +"%Y-%m-%d %T")] Downloading" $MAVEN_URL "to" $MAVEN_TARGET
+        echo "[$(date +"%Y-%m-%d %T")] $myself: Downloading" $MAVEN_URL "to" $MAVEN_TARGET
         echo ""
         curl --insecure $MAVEN_URL > $MAVEN_TARGET/$MAVEN_FILE
         unzip -o $MAVEN_TARGET/$MAVEN_FILE -d $MAVEN_TARGET

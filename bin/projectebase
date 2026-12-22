@@ -26,11 +26,13 @@ if [[ "${1-}" =~ ^-*h(elp)?$ ]]; then
     exit
 fi
 
+myself=$(basename "$0")
+
 echo ""
 PROJECT_PATH="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && cd .. && pwd )"
-echo "[$(date +"%Y-%m-%d %T")] Project path at $PROJECT_PATH"
+echo "[$(date +"%Y-%m-%d %T")] $myself: Project path at $PROJECT_PATH"
 echo ""
-echo "[$(date +"%Y-%m-%d %T")] Generate project..."
+echo "[$(date +"%Y-%m-%d %T")] $myself: Generate project..."
 echo ""
 
 LIB_PATH=$PROJECT_PATH/bin/lib
@@ -94,19 +96,19 @@ main(){
 
     if [[ remaining -eq 0 ]]; then
        
-        echo "[$(date +"%Y-%m-%d %T")] Generating project with parameters:"
-        echo "[$(date +"%Y-%m-%d %T")] codapp: $codapp"
-        echo "[$(date +"%Y-%m-%d %T")] app: $app"
-        echo "[$(date +"%Y-%m-%d %T")] index: $index"
+        echo "[$(date +"%Y-%m-%d %T")] $myself: Generating project with parameters:"
+        echo "[$(date +"%Y-%m-%d %T")] $myself: codapp: $codapp"
+        echo "[$(date +"%Y-%m-%d %T")] $myself: app: $app"
+        echo "[$(date +"%Y-%m-%d %T")] $myself: index: $index"
         echo ""
 
         expand_values $codapp $app $index
     else
         if [[ remaining -eq 3 ]]; then
-            echo "[$(date +"%Y-%m-%d %T")] Wrong number of parameters: 3 expected. Use ./projectebase --codapp=codapp --app=app --index=index"
+            echo "[$(date +"%Y-%m-%d %T")] $myself: Wrong number of parameters: 3 expected. Use ./projectebase --codapp=codapp --app=app --index=index"
             exit 1
         else
-            echo "[$(date +"%Y-%m-%d %T")] Wrong number of parameters $remaining more expected. Use ./projectebase --codapp=codapp --app=app --index=index"
+            echo "[$(date +"%Y-%m-%d %T")] $myself: Wrong number of parameters $remaining more expected. Use ./projectebase --codapp=codapp --app=app --index=index"
             exit 1
         fi
     fi

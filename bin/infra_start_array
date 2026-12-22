@@ -26,16 +26,18 @@ if [[ "${1-}" =~ ^-*h(elp)?$ ]]; then
     exit
 fi
 
+myself=$(basename "$0")
+
 COMMAND=docker
 
 DOCKER=$(command -v $COMMAND)
-echo "[$(date +"%Y-%m-%d %T")] Docker found at $DOCKER"
+echo "[$(date +"%Y-%m-%d %T")] $myself: Docker found at $DOCKER"
 
 echo ""
 PROJECT_PATH="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && cd .. && pwd )"
-echo "[$(date +"%Y-%m-%d %T")] Project path at $PROJECT_PATH"
+echo "[$(date +"%Y-%m-%d %T")] $myself: Project path at $PROJECT_PATH"
 echo ""
-echo "[$(date +"%Y-%m-%d %T")] Stopping lingering containers..."
+echo "[$(date +"%Y-%m-%d %T")] $myself: Stopping lingering containers..."
 echo ""
 
 
@@ -51,27 +53,27 @@ lib_env_utils.loadenv ${PROJECT_PATH}
 echo ""
 
 isLinux=$(lib_env_utils.check_os)
-echo "[$(date +"%Y-%m-%d %T")] Check_os value for linux is: $isLinux (1 means Linux, 0 means other)"
+echo "[$(date +"%Y-%m-%d %T")] $myself: Check_os value for linux is: $isLinux (1 means Linux, 0 means other)"
 
 dckr=$(lib_env_utils.check_docker)
-echo "[$(date +"%Y-%m-%d %T")] Docker check result: $dckr found"
+echo "[$(date +"%Y-%m-%d %T")] $myself: Docker check result: $dckr found"
 
 DOCKER=$dckr
 
 if [[ "${DOCKER}" == "/dev/null" ]]; then
-  echo "[$(date +"%Y-%m-%d %T")] Docker not installed. Exiting"
+  echo "[$(date +"%Y-%m-%d %T")] $myself: Docker not installed. Exiting"
   exit 1
 fi
 
 DATA_PATH=${PROJECT_PATH}/${DATA_BASE_PATH}
-echo "[$(date +"%Y-%m-%d %T")] DATA_PATH at ${DATA_PATH}"
+echo "[$(date +"%Y-%m-%d %T")] $myself: DATA_PATH at ${DATA_PATH}"
 
 FOLDER_ARRAY=()
 IFS=' ' read -r -a FOLDER_ARRAY <<< "${DATA_SUBFOLDERS[@]}"
 
 for folder in "${FOLDER_ARRAY[@]}"; do
     if [[ ! -d "${DATA_PATH}/${folder}" ]]; then
-        echo "[$(date +"%Y-%m-%d %T")] Creating data subfolder: ${DATA_PATH}/${folder}"
+        echo "[$(date +"%Y-%m-%d %T")] $myself: Creating data subfolder: ${DATA_PATH}/${folder}"
         mkdir -p "${DATA_PATH}/${folder}"
         chmod 755 "${DATA_PATH}/${folder}"
     fi
@@ -87,15 +89,15 @@ echo ${INFRA_PATH}
 
 for START in "${START_ARRAY[@]}"; do
 
-    echo "[$(date +"%Y-%m-%d %T")] Executing $START"
+    echo "[$(date +"%Y-%m-%d %T")] $myself: Executing $START"
     DOCKER_COMPOSE_FILE=${INFRA_PATH}/${START}/compose.yaml
 
     if [[ -f ${DOCKER_COMPOSE_FILE} ]]; then
-        echo "[$(date +"%Y-%m-%d %T")] Starting $START container..."
+        echo "[$(date +"%Y-%m-%d %T")] $myself: Starting $START container..."
         "${PROJECT_PATH}/bin/infra_start_pod" "${DOCKER_COMPOSE_FILE}" &
         START_PIDS+=("$!")
     else
-        echo "[$(date +"%Y-%m-%d %T")] Docker compose file not found for $START. Skipping..."
+        echo "[$(date +"%Y-%m-%d %T")] $myself: Docker compose file not found for $START. Skipping..."
     fi
 
 done

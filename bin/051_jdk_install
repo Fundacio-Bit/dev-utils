@@ -26,11 +26,13 @@ Downloads and installs jdk binaries
     exit
 fi
 
+myself=$(basename "$0")
+
 echo ""
 PROJECT_PATH="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && cd .. && pwd )"
-echo "[$(date +"%Y-%m-%d %T")] Project path at $PROJECT_PATH"
+echo "[$(date +"%Y-%m-%d %T")] $myself: Project path at $PROJECT_PATH"
 echo ""
-echo "[$(date +"%Y-%m-%d %T")] Installing JDK..."
+echo "[$(date +"%Y-%m-%d %T")] $myself: Installing JDK..."
 echo ""
 
 LIB_PATH=$PROJECT_PATH/bin/lib
@@ -50,14 +52,14 @@ JDK_TARGET=${JDK_BASE_PATH}
 main(){
 
     isLinux=$(lib_env_utils.check_os)
-    echo "[$(date +"%Y-%m-%d %T")] Check_os value for linux is: $isLinux (1 means Linux, 0 means other)" 
+    echo "[$(date +"%Y-%m-%d %T")] $myself: Check_os value for linux is: $isLinux (1 means Linux, 0 means other)" 
 
     if [[ $isLinux -eq 1 ]]; then
 
         JDK_FILE=${JDK_LINUX_FILE}
         JDK_URL=${JDK_BASE_URL}${JDK_FILE}
         echo ""
-        echo "[$(date +"%Y-%m-%d %T")] Downloading" $JDK_URL "to" $JDK_TARGET
+        echo "[$(date +"%Y-%m-%d %T")] $myself: Downloading" $JDK_URL "to" $JDK_TARGET
         echo ""
         wget $JDK_URL -P $JDK_TARGET
         tar -zxvf $JDK_TARGET/$JDK_FILE --directory $JDK_TARGET
@@ -67,7 +69,7 @@ main(){
         JDK_FILE=${JDK_WINDOWS_FILE}
         JDK_URL=${JDK_BASE_URL}${JDK_FILE}
         echo ""
-        echo "[$(date +"%Y-%m-%d %T")] Downloading" $JDK_URL "to" $JDK_TARGET
+        echo "[$(date +"%Y-%m-%d %T")] $myself: Downloading" $JDK_URL "to" $JDK_TARGET
         echo ""
         curl $JDK_URL > $JDK_TARGET/$JDK_FILE
         unzip -o $JDK_TARGET/$JDK_FILE -d $JDK_TARGET

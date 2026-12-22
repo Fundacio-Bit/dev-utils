@@ -22,11 +22,13 @@ Installs prerequisites and sets up the environment for the project.
     exit
 fi
 
+myself=$(basename "$0")
+
 echo ""
 PROJECT_PATH="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && cd .. && pwd )"
-echo "[$(date +"%Y-%m-%d %T")] Project path at $PROJECT_PATH"
+echo "[$(date +"%Y-%m-%d %T")] $myself: Project path at $PROJECT_PATH"
 echo ""
-echo "[$(date +"%Y-%m-%d %T")] Installing prerequisites..."
+echo "[$(date +"%Y-%m-%d %T")] $myself: Installing prerequisites..."
 echo ""
 
 
@@ -43,23 +45,23 @@ install_prerequisites(){
 settings_from_template(){
 
     if [[ -f "$PROJECT_PATH/settings_yaml" ]]; then
-        echo "[$(date +"%Y-%m-%d %T")] Found $PROJECT_PATH/settings_yaml. Skipping creation from template."
+        echo "[$(date +"%Y-%m-%d %T")] $myself: Found $PROJECT_PATH/settings_yaml. Skipping creation from template."
     else
-        echo "[$(date +"%Y-%m-%d %T")] Missing $PROJECT_PATH/settings_yaml. Creating it from template..."
+        echo "[$(date +"%Y-%m-%d %T")] $myself: Missing $PROJECT_PATH/settings_yaml. Creating it from template..."
         $PROJECT_PATH/bin/021_settings_yaml
     fi
     
     if [[ -f "$PROJECT_PATH/bin/022_openssl_conf_settings" ]]; then
-        echo "[$(date +"%Y-%m-%d %T")] Found $PROJECT_PATH/bin/022_openssl_conf_settings. Skipping creation from template."
+        echo "[$(date +"%Y-%m-%d %T")] $myself: Found $PROJECT_PATH/bin/022_openssl_conf_settings. Skipping creation from template."
     else
-        echo "[$(date +"%Y-%m-%d %T")] Missing $PROJECT_PATH/bin/022_openssl_conf_settings. Creating it from template..."
+        echo "[$(date +"%Y-%m-%d %T")] $myself: Missing $PROJECT_PATH/bin/022_openssl_conf_settings. Creating it from template..."
         $PROJECT_PATH/bin/022_openssl_conf_settings
     fi
 
     if [[ -f "$PROJECT_PATH/pyproject.toml" ]]; then
-        echo "[$(date +"%Y-%m-%d %T")] Found $PROJECT_PATH/pyproject.toml. Skipping creation from template."
+        echo "[$(date +"%Y-%m-%d %T")] $myself: Found $PROJECT_PATH/pyproject.toml. Skipping creation from template."
     else
-        echo "[$(date +"%Y-%m-%d %T")] Missing $PROJECT_PATH/pyproject.toml. Creating it from template..."
+        echo "[$(date +"%Y-%m-%d %T")] $myself: Missing $PROJECT_PATH/pyproject.toml. Creating it from template..."
         $PROJECT_PATH/bin/023_pyproject_toml_settings
     fi
     
