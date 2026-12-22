@@ -28,7 +28,7 @@ fi
 
 echo ""
 PROJECT_PATH="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && cd .. && pwd )"
-echo "Project path at ${PROJECT_PATH}"
+echo "[$(date +"%Y-%m-%d %T")] Project path at ${PROJECT_PATH}"
 echo ""
 echo "[$(date +"%Y-%m-%d %T")] Clearing backup files..."
 echo ""
@@ -39,7 +39,7 @@ BACKUP_FILE=""
 main(){
 
   for FILE in ./*.backup; do
-      echo "Removing backup file: "$FILE
+      echo "[$(date +"%Y-%m-%d %T")] Removing backup file: "$FILE
       rm -f $FILE
   done 
 

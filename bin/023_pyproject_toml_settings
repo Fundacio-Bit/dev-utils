@@ -28,7 +28,7 @@ fi
 
 echo ""
 PROJECT_PATH="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && cd .. && pwd )"
-echo "Project path at $PROJECT_PATH"
+echo "[$(date +"%Y-%m-%d %T")] Project path at $PROJECT_PATH"
 echo ""
 echo "[$(date +"%Y-%m-%d %T")] Setting .template files..."
 echo ""
@@ -43,26 +43,26 @@ main(){
     SETTINGS_FILE=pyproject.toml
 
     if [[ -f "$TEMPLATE_FILE" ]]; then
-        echo "Found $TEMPLATE_FILE"  
+        echo "[$(date +"%Y-%m-%d %T")] Found $TEMPLATE_FILE"  
         if [[ -f "$SETTINGS_FILE" ]]; then
             TIMESTAMP=`date +%Y-%m-%d_%H-%M-%S`
             SETTINGS_FILE_BACKUP=${SETTINGS_FILE}.${TIMESTAMP}.backup
-            echo "Backing up old $SETTINGS_FILE to $SETTINGS_FILE_BACKUP"
+            echo "[$(date +"%Y-%m-%d %T")] Backing up old $SETTINGS_FILE to $SETTINGS_FILE_BACKUP"
             mv $SETTINGS_FILE $SETTINGS_FILE_BACKUP
         fi
-        echo "Transforming filename from $TEMPLATE_FILE to $SETTINGS_FILE"
+        echo "[$(date +"%Y-%m-%d %T")] Transforming filename from $TEMPLATE_FILE to $SETTINGS_FILE"
         cp $TEMPLATE_FILE $SETTINGS_FILE
 
         LONG_PROJECT_NAME=$(basename $PROJECT_PATH)
         # use current directory name as long project name, since the current directory is the project root
         # this configuration is used for python scripts, where the project root is the same as the current directory
-        echo "Replacing long project name in $SETTINGS_FILE"
+        echo "[$(date +"%Y-%m-%d %T")] Replacing long project name in $SETTINGS_FILE"
         SHORT_PROJECT_NAME=$(echo "$LONG_PROJECT_NAME" | cut -d'-' -f1 | cut -c1-3)
         sed -i "s/__app_long_name__/$LONG_PROJECT_NAME/g" $SETTINGS_FILE
         sed -i "s/__app_short_name__/$SHORT_PROJECT_NAME/g" $SETTINGS_FILE
         
     else
-        echo "No $TEMPLATE_FILE found, skipping..."
+        echo "[$(date +"%Y-%m-%d %T")] No $TEMPLATE_FILE found, skipping..."
     fi
     echo ""
     

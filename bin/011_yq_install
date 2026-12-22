@@ -30,9 +30,9 @@ fi
 
 echo ""
 PROJECT_PATH="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && cd .. && pwd )"
-echo "Project path at $PROJECT_PATH"
+echo "[$(date +"%Y-%m-%d %T")] Project path at $PROJECT_PATH"
 echo ""
-echo "[$(date +"%Y-%m-%d %T")] Installing ssh..."
+echo "[$(date +"%Y-%m-%d %T")] Installing yq..."
 echo ""
 
 LIB_PATH=$PROJECT_PATH/bin/lib
@@ -42,7 +42,7 @@ for lib in $LIB_PATH/lib*.sh; do
 done
 
 isLinux=$(lib_env_utils.check_os)
-echo $isLinux
+echo "[$(date +"%Y-%m-%d %T")] Check_os value for linux is: $isLinux (1 means Linux, 0 means other)" 
 echo ""
 
 
@@ -52,12 +52,12 @@ if [[ $(lib_yaml_utils.check_yaml) == "/dev/null" ]]; then
         sudo snap install yq 
     else
         echo ""
-        echo "yq should be installed manually"
+        echo "[$(date +"%Y-%m-%d %T")] yq should be installed manually"
         echo ""
     fi
 
 else
 
-    echo "yq installed at $(lib_yaml_utils.check_yaml)"
+    echo "[$(date +"%Y-%m-%d %T")] yq installed at $(lib_yaml_utils.check_yaml)"
 
 fi

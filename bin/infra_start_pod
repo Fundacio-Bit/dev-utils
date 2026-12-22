@@ -28,20 +28,20 @@ fi
 
 DOCKER_COMPOSE_FILE=${1-}
 if [[ ! -f ${DOCKER_COMPOSE_FILE} ]]; then
-    echo "Error: Docker compose file not found: ${DOCKER_COMPOSE_FILE}"
+    echo "[$(date +"%Y-%m-%d %T")] Error: Docker compose file not found: ${DOCKER_COMPOSE_FILE}"
     exit 1
 fi
 
-echo Executing docker compose file: ${DOCKER_COMPOSE_FILE}
+echo "[$(date +"%Y-%m-%d %T")] Executing docker compose file: ${DOCKER_COMPOSE_FILE}"
 
 COMMAND=docker
 
 DOCKER=$(command -v $COMMAND)
-echo "docker at $DOCKER"
+echo "[$(date +"%Y-%m-%d %T")] Docker found at $DOCKER"
 
 echo ""
 PROJECT_PATH="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && cd .. && pwd )"
-echo "Project path at $PROJECT_PATH"
+echo "[$(date +"%Y-%m-%d %T")] Project path at $PROJECT_PATH"
 echo ""
 echo "[$(date +"%Y-%m-%d %T")] Stopping lingering containers..."
 echo ""
@@ -59,15 +59,15 @@ lib_env_utils.loadenv ${PROJECT_PATH}
 echo ""
 
 isLinux=$(lib_env_utils.check_os)
-echo $isLinux
+echo "[$(date +"%Y-%m-%d %T")] Check_os value for linux is: $isLinux (1 means Linux, 0 means other)"
 
 dckr=$(lib_env_utils.check_docker)
-echo $dckr
+echo "[$(date +"%Y-%m-%d %T")] Docker check result: $dckr found"
 
 DOCKER=$dckr
 
 if [[ "${DOCKER}" == "/dev/null" ]]; then
-  echo "Docker not installed. Exiting"
+  echo "[$(date +"%Y-%m-%d %T")] Docker not installed. Exiting"
   exit 1
 fi
 

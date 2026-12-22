@@ -36,7 +36,7 @@ fi
 
 echo ""
 PROJECT_PATH="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && cd .. && pwd )"
-echo "Project path at $PROJECT_PATH"
+echo "[$(date +"%Y-%m-%d %T")] Project path at $PROJECT_PATH"
 echo ""
 echo "[$(date +"%Y-%m-%d %T")] Installing ssh..."
 echo ""
@@ -104,7 +104,7 @@ set_openssl_folders(){
 generate_ca(){
 
     echo ""
-    echo "Generating CA certificate..."
+    echo "[$(date +"%Y-%m-%d %T")] Generating CA certificate..."
     echo ""
 
     openssl req -x509 -newkey rsa:4096 -days 3650 -nodes \
@@ -116,7 +116,7 @@ generate_ca(){
     chmod 644 ${OPENSSL_CERTS_PATH}/${NAMECA}.pem
 
     echo ""
-    echo "CA certificate generated at ${OPENSSL_CERTS_PATH}/${NAMECA}.pem"
+    echo "[$(date +"%Y-%m-%d %T")] CA certificate generated at ${OPENSSL_CERTS_PATH}/${NAMECA}.pem"
     echo ""
 
 }
@@ -124,7 +124,7 @@ generate_ca(){
 generate_server_cert(){
 
     echo ""
-    echo "Generating server certificate..."
+    echo "[$(date +"%Y-%m-%d %T")] Generating server certificate..."
     echo ""
 
     openssl req -newkey rsa:4096 -nodes \
@@ -142,12 +142,12 @@ generate_server_cert(){
         -extensions v3_req
 
     echo ""
-    echo "Server certificate generated at ${OPENSSL_CERTS_PATH}/${NAMESERVER}.crt"
+    echo "[$(date +"%Y-%m-%d %T")] Server certificate generated at ${OPENSSL_CERTS_PATH}/${NAMESERVER}.crt"
     echo ""
 
     rm ${OPENSSL_CERTS_PATH}/${NAMESERVER}.csr
 
-    echo "=== Generando certificado PEM  ${NAMESERVER}.pem (para Nginx u otros) ==="
+    echo "[$(date +"%Y-%m-%d %T")] === Generando certificado PEM  ${NAMESERVER}.pem (para Nginx u otros) ==="
     cat "${OPENSSL_CERTS_PATH}/${NAMESERVER}.crt" > "${OPENSSL_CERTS_PATH}/${NAMESERVER}.pem"
     cat "${OPENSSL_CERTS_PATH}/${NAMESERVER}.key" >> "${OPENSSL_CERTS_PATH}/${NAMESERVER}.pem"
 
@@ -160,7 +160,7 @@ generate_server_cert(){
 generate_client_cert(){
 
     echo ""
-    echo "Generating client certificate..."
+    echo "[$(date +"%Y-%m-%d %T")] Generating client certificate..."
     echo ""
 
     openssl req -newkey rsa:4096 -nodes \
@@ -178,7 +178,7 @@ generate_client_cert(){
         -extensions v3_req
 
     echo ""
-    echo "Client certificate generated at ${OPENSSL_CERTS_PATH}/${NAMECLIENT}.crt"
+    echo "[$(date +"%Y-%m-%d %T")] Client certificate generated at ${OPENSSL_CERTS_PATH}/${NAMECLIENT}.crt"
     echo ""
 
     rm ${OPENSSL_CERTS_PATH}/${NAMECLIENT}.csr
@@ -208,7 +208,7 @@ main(){
 
     else
         echo ""
-        echo "Certificates should be installed manually"
+        echo "[$(date +"%Y-%m-%d %T")] Certificates should be installed manually"
         echo ""
     fi
 

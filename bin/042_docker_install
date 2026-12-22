@@ -30,7 +30,7 @@ fi
 
 echo ""
 PROJECT_PATH="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && cd .. && pwd )"
-echo "Project path at $PROJECT_PATH"
+echo "[$(date +"%Y-%m-%d %T")] Project path at $PROJECT_PATH"
 echo ""
 echo "[$(date +"%Y-%m-%d %T")] Installing docker..."
 echo ""
@@ -47,7 +47,7 @@ lib_env_utils.loadenv ${PROJECT_PATH}
 echo ""
 
 isLinux=$(lib_env_utils.check_os)
-echo $isLinux
+echo "[$(date +"%Y-%m-%d %T")] Check_os value for linux is: $isLinux (1 means Linux, 0 means other)" 
 
 if [[ $isLinux -eq 1 ]]; then
 
@@ -64,10 +64,10 @@ if [[ $isLinux -eq 1 ]]; then
         containerd \
         runc
 
-    echo "remove docker docker.io docker-compose docker-compose-v2 docker-doc docker-buildx podman-docker containerd runc"
+    echo "[$(date +"%Y-%m-%d %T")] remove docker docker.io docker-compose docker-compose-v2 docker-doc docker-buildx podman-docker containerd runc"
 
     sudo apt-get remove docker-engine
-    echo "remove docker-engine"
+    echo "[$(date +"%Y-%m-%d %T")] remove docker-engine"
 
     sudo apt-get autoremove
     
@@ -103,7 +103,7 @@ if [[ $isLinux -eq 1 ]]; then
 
 else
     echo ""
-    echo "Docker should be installed manually"
+    echo "[$(date +"%Y-%m-%d %T")] Docker should be installed manually"
     echo ""
 fi
 

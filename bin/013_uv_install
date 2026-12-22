@@ -35,7 +35,7 @@ fi
 
 echo ""
 PROJECT_PATH="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && cd .. && pwd )"
-echo "Project path at $PROJECT_PATH"
+echo "[$(date +"%Y-%m-%d %T")] Project path at $PROJECT_PATH"
 echo ""
 echo "[$(date +"%Y-%m-%d %T")] Installing uv..."
 echo ""
@@ -52,7 +52,7 @@ done
 # echo ""
 
 isLinux=$(lib_env_utils.check_os)
-echo $isLinux
+echo "[$(date +"%Y-%m-%d %T")] Check_os value for linux is: $isLinux (1 means Linux, 0 means other)" 
 echo ""
 
 
@@ -63,13 +63,13 @@ if [[ $(lib_env_utils.check_some uv) == "/dev/null" ]]; then
        source $HOME/.local/bin/env
     else
        echo ""
-       echo "uv should be installed manually"
+       echo "[$(date +"%Y-%m-%d %T")] uv should be installed manually"
        echo ""
     fi
 
 else
 
-    echo "uv installed at $(lib_env_utils.check_some uv)"
+    echo "[$(date +"%Y-%m-%d %T")] uv installed at $(lib_env_utils.check_some uv)"
     uv self update
 
 fi

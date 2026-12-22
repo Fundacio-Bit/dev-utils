@@ -30,7 +30,7 @@ fi
 
 echo ""
 PROJECT_PATH="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && cd .. && pwd )"
-echo "Project path at $PROJECT_PATH"
+echo "[$(date +"%Y-%m-%d %T")] Project path at $PROJECT_PATH"
 echo ""
 echo "[$(date +"%Y-%m-%d %T")] Installing ssh..."
 echo ""
@@ -67,16 +67,16 @@ install_ssh(){
 main(){
     
     isLinux=$(lib_env_utils.check_os)
-    echo $isLinux
+    echo "[$(date +"%Y-%m-%d %T")] Check_os value for linux is: $isLinux (1 means Linux, 0 means other)" 
 
     if [[ $isLinux -eq 1 ]]; then
-        echo "Installing ssh on Linux"
+        echo "[$(date +"%Y-%m-%d %T")] Installing ssh on Linux"
         sudo apt-get update
         get_ca
         install_ssh
     else
         echo ""
-        echo "SSH should be installed manually"
+        echo "[$(date +"%Y-%m-%d %T")] SSH should be installed manually"
         echo ""
     fi
 

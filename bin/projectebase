@@ -28,7 +28,7 @@ fi
 
 echo ""
 PROJECT_PATH="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && cd .. && pwd )"
-echo "Project path at $PROJECT_PATH"
+echo "[$(date +"%Y-%m-%d %T")] Project path at $PROJECT_PATH"
 echo ""
 echo "[$(date +"%Y-%m-%d %T")] Generate project..."
 echo ""
@@ -94,19 +94,19 @@ main(){
 
     if [[ remaining -eq 0 ]]; then
        
-        echo "Generating project with parameters:"
-        echo "codapp: $codapp"
-        echo "app: $app"
-        echo "index: $index"
+        echo "[$(date +"%Y-%m-%d %T")] Generating project with parameters:"
+        echo "[$(date +"%Y-%m-%d %T")] codapp: $codapp"
+        echo "[$(date +"%Y-%m-%d %T")] app: $app"
+        echo "[$(date +"%Y-%m-%d %T")] index: $index"
         echo ""
 
         expand_values $codapp $app $index
     else
         if [[ remaining -eq 3 ]]; then
-            echo Wrong number of parameters: 3 expected. Use ./projectebase --codapp=codapp --app=app --index=index
+            echo "[$(date +"%Y-%m-%d %T")] Wrong number of parameters: 3 expected. Use ./projectebase --codapp=codapp --app=app --index=index"
             exit 1
         else
-            echo Wrong number of parameters $remaining more expected. Use ./projectebase --codapp=codapp --app=app --index=index
+            echo "[$(date +"%Y-%m-%d %T")] Wrong number of parameters $remaining more expected. Use ./projectebase --codapp=codapp --app=app --index=index"
             exit 1
         fi
     fi

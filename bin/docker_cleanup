@@ -30,7 +30,7 @@ fi
 
 echo ""
 PROJECT_PATH="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && cd .. && pwd )"
-echo "Project path at $PROJECT_PATH"
+echo "[$(date +"%Y-%m-%d %T")] Project path at $PROJECT_PATH"
 echo ""
 echo "[$(date +"%Y-%m-%d %T")] Stopping and removing all the containers..."
 echo ""
@@ -47,15 +47,15 @@ lib_env_utils.loadenv ${PROJECT_PATH}
 echo ""
 
 isLinux=$(lib_env_utils.check_os)
-echo $isLinux
+echo "[$(date +"%Y-%m-%d %T")] Check_os value for linux is: $isLinux (1 means Linux, 0 means other)" 
 
 dckr=$(lib_env_utils.check_docker)
-echo $dckr
+echo "[$(date +"%Y-%m-%d %T")] Docker check result: $dckr found"
 
 DOCKER=$dckr
 
 if [[ "${DOCKER}" == "/dev/null" ]]; then
-  echo "Docker not installed. Exiting"
+  echo "[$(date +"%Y-%m-%d %T")] Docker not installed. Exiting"
   exit 1
 fi
 
@@ -63,7 +63,7 @@ CONTAINER_IDS=()
 mapfile -t CONTAINER_IDS < <("${DOCKER}" ps -a -q)
 
 if ((${#CONTAINER_IDS[@]} == 0)); then
-  echo "No containers found."
+  echo "[$(date +"%Y-%m-%d %T")] No containers found."
   exit 0
 fi
 

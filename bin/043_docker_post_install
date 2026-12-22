@@ -28,7 +28,7 @@ fi
 
 echo ""
 PROJECT_PATH="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && cd .. && pwd )"
-echo "Project path at $PROJECT_PATH"
+echo "[$(date +"%Y-%m-%d %T")] Project path at $PROJECT_PATH"
 echo ""
 echo "[$(date +"%Y-%m-%d %T")] Post Installing docker..."
 echo ""
@@ -47,7 +47,7 @@ lib_env_utils.loadenv ${PROJECT_PATH}
 echo ""
 
 isLinux=$(lib_env_utils.check_os)
-echo $isLinux
+echo "[$(date +"%Y-%m-%d %T")] Check_os value for linux is: $isLinux (1 means Linux, 0 means other)"
 
 if [[ $isLinux -eq 1 ]]; then
 
@@ -58,19 +58,19 @@ if [[ $isLinux -eq 1 ]]; then
     if getent group docker >/dev/null; then
         sudo usermod -aG docker "${DOCKER_CUSTOM_USERNAME_ON_INSTALL}"
     else
-        echo "Group 'docker' does not exist; skipping user membership update"
+        echo "[$(date +"%Y-%m-%d %T")] Group 'docker' does not exist; skipping user membership update"
     fi
 
     for service in docker.service containerd.service; do
         if systemctl cat "$service" >/dev/null 2>&1; then
             sudo systemctl enable --now "$service"
         else
-            echo "Systemd unit '$service' does not exist; skipping enable"
+            echo "[$(date +"%Y-%m-%d %T")] Systemd unit '$service' does not exist; skipping enable"
         fi
     done
     
 else
     echo ""
-    echo "Docker should be installed manually"
+    echo "[$(date +"%Y-%m-%d %T")] Docker should be installed manually"
     echo ""
 fi
