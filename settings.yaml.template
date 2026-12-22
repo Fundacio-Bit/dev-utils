@@ -165,7 +165,7 @@ keycloak:
   https_port: 8443
   db:
     vendor: postgres
-    hostname: db.__app_long_name__.fundaciobit.org
+    hostname: db.idp.__app_long_name__.fundaciobit.org
     port: 5541
     url_host: __app_long_name__-keycloak-db
     url_port: 5432
